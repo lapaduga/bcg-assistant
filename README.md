@@ -56,6 +56,30 @@ Vitest покрывает:
 - температуру выше 38 °C, экстренный приоритет и безопасную формулировку о Гепан инстилл;
 - фильтрацию прошедших напоминаний и отсутствие диагноза/симптомов в их тексте.
 
+## GitHub Pages: автоматическая онлайн-сборка
+
+Репозиторий содержит workflow `.github/workflows/deploy.yml`. Он устанавливает зависимости на сервере GitHub, запускает тесты, собирает Web/PWA с базовым путём `/bcg-assistant/` и публикует `dist` на GitHub Pages.
+
+Первый запуск:
+
+1. Отправьте конфигурацию в ветку `main`:
+
+   ```bash
+   git add .
+   git commit -m "Configure GitHub Pages deployment"
+   git push
+   ```
+
+2. В репозитории откройте **Settings → Pages**.
+3. В **Build and deployment → Source** выберите **GitHub Actions**.
+4. Откройте **Actions**, дождитесь успешного завершения **Test and deploy Web PWA to GitHub Pages**.
+
+Сайт будет доступен по адресу <https://lapaduga.github.io/bcg-assistant/>. Последующие изменения в `main` автоматически запускают тесты, сборку и публикацию. Локально выполнять `npm install` или `npm run build` для публикации не нужно.
+
+Workflow также можно запустить вручную: **Actions → Test and deploy Web PWA to GitHub Pages → Run workflow**.
+
+Для другого имени репозитория измените `BASE_PATH` в `.github/workflows/deploy.yml`. Для пользовательского сайта в корне домена или собственного домена используйте `BASE_PATH: /`. Обычная Web/Capacitor-сборка без переменной `BASE_PATH` продолжает использовать `/`.
+
 ## PWA и iPhone
 
 После первого открытия production-версии браузер загружает приложение и Service Worker. Основные функции и IndexedDB работают offline. HTML и навигационные запросы используют NetworkFirst: при доступной сети сначала запрашивается новая версия, при offline используется сохранённый ответ.

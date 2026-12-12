@@ -70,7 +70,7 @@ class WebNotificationService implements NotificationService {
   }
 
   private async show(reminder: Reminder): Promise<void> {
-    const options = { body: reminder.body, icon: '/pwa-192.png', tag: reminder.id };
+    const options = { body: reminder.body, icon: `${import.meta.env.BASE_URL}pwa-192.png`, tag: reminder.id };
     const registration = await navigator.serviceWorker?.getRegistration();
     if (registration) {
       await registration.showNotification(reminder.title, options);
