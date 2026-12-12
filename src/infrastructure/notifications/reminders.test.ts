@@ -1,0 +1,52 @@
+import { describe, expect, it } from 'vitest';
+import { buildReminders, futureReminders, notificationTime } from './reminders';
+import { generateBcgSchedule } from '../../domain/schedule/bcg';
+import { generateControlSchedule } from '../../domain/schedule/controls';
+import type { AppSettings } from '../../domain/schedule/types';
+
+const settings: AppSettings = {
+  id: 'app',
+  riskGroup: 'high',
+  lastTurDate: '2025-10-01',
+  inductionStartDate: '2026-01-01',
+  durationYears: 1,
+  regimen: 'swog',
+  notificationsEnabled: true,
+  setupCompleted: true,
+  updatedAt: '2026-01-01T00:00:00.000Z',
+};
+
+describe('Напоминания', () => {
+  it('не создаёт напоминания о прошедших событиях', () => {
+    const reminders = buildReminders({
+      settings,
+      bcgEvents: generateBcgSchedule(settings, '2026-01-01T00:00:00.000Z'),
+      administrations: [],
+      controlEvents: generateControlSchedule(settings, '2026-01-01T00:00:00.000Z'),
+      controlAssessments: [],
+      symptomEntries: [],
+    }, '2026-01-02');
+    expect(reminders.some((reminder) => reminder.date < '2026-01-02')).toBe(false);
+    expect(reminders.some((reminder) => reminder.id.startsWith('bcg-induction-1-'))).toBe(false);
+  });
+
+  it('отбрасывает время уведомления, которое уже прошло сегодня', () => {
+    const reminders = [{ id: 'one', date: '2026-01-01', title: 'Напоминание', body: 'Процедура' }];
+    expect(futureReminders(reminders, new Date(2026, 0, 1, 8, 0))).toHaveLength(1);
+    expect(futureReminders(reminders, new Date(2026, 0, 1, 10, 0))).toHaveLength(0);
+    expect(notificationTime('2026-01-01').getHours()).toBe(9);
+  });
+
+  it('не выводит диагноз или симптомы в тексте уведомления', () => {
+    const reminder = buildReminders({
+      settings,
+      bcgEvents: generateBcgSchedule(settings).slice(0, 1),
+      administrations: [],
+      controlEvents: [],
+      controlAssessments: [],
+      symptomEntries: [],
+    }, '2025-12-31')[0];
+    expect(reminder).toBeDefined();
+    expect(`${reminder.title} ${reminder.body}`).not.toMatch(/рак|опухол|температур|кровь|боль/i);
+  });
+});
