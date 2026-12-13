@@ -1474,6 +1474,7 @@ svg {
 }
 
 .bottom-nav__item {
+  position: relative;
   min-width: 0;
   min-height: 70px;
   padding: 0.5rem 0.15rem;
@@ -1525,8 +1526,7 @@ svg {
     align-items: start;
   }
 
-  .settings-sections > section:nth-child(3),
-  .settings-sections > section:nth-child(4) {
+  .settings-sections > section:nth-child(3) {
     grid-column: 1 / -1;
   }
 

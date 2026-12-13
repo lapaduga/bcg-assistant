@@ -24,6 +24,7 @@ export interface StorageRepository {
   saveSchedule(settings: AppSettings, bcgEvents: BcgEvent[], controlEvents: ControlEvent[]): Promise<void>;
   saveBcgEvent(event: BcgEvent, administration?: BcgAdministration): Promise<void>;
   saveControlEvent(event: ControlEvent, assessment?: ControlAssessment): Promise<void>;
+  saveControlCompletion(settings: AppSettings, events: ControlEvent[], assessment: ControlAssessment): Promise<void>;
   addSymptomEntry(entry: SymptomEntry): Promise<void>;
   exportBackup(): Promise<BackupFile>;
   importBackup(value: unknown): Promise<AppData>;

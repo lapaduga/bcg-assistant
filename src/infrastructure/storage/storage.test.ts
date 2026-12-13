@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { BcgDatabase, DexieStorageRepository } from './DexieStorageRepository';
 import { BACKUP_FORMAT } from './StorageRepository';
 import { generateBcgSchedule, completeBcgEvent } from '../../domain/schedule/bcg';
-import { generateControlSchedule } from '../../domain/schedule/controls';
+import { applyControlCompletion, completeControlEvent, generateControlSchedule } from '../../domain/schedule/controls';
 import { EMPTY_SYMPTOMS } from '../../domain/symptoms/defaults';
 import type { AppSettings, SymptomEntry } from '../../domain/schedule/types';
 
@@ -68,7 +68,7 @@ describe('Dexie StorageRepository', () => {
     await repo.addSymptomEntry(symptomEntry);
     const backup = await repo.exportBackup();
     expect(backup.format).toBe(BACKUP_FORMAT);
-    expect(backup.medicalRulesVersion).toBe('1.2.0');
+    expect(backup.medicalRulesVersion).toBe('1.2.1');
 
     await repo.clear();
     expect((await repo.load()).settings).toBeNull();
@@ -84,6 +84,21 @@ describe('Dexie StorageRepository', () => {
     const before = await repo.load();
     await expect(repo.importBackup({ format: BACKUP_FORMAT, schemaVersion: 1, data: { settings: { riskGroup: 'unknown' } } })).rejects.toThrow();
     expect(await repo.load()).toEqual(before);
+    repo.close();
+  });
+
+  it('атомарно сохраняет фактический контроль и пересчитанный график', async () => {
+    const repo = repository();
+    const controlEvents = generateControlSchedule(settings);
+    await repo.saveSchedule(settings, generateBcgSchedule(settings), controlEvents);
+    const completion = completeControlEvent(controlEvents[0], '2026-01-04');
+    const result = applyControlCompletion(settings, controlEvents, [], completion);
+    await repo.saveControlCompletion(result.settings, result.controlEvents, completion.assessment);
+
+    const restored = await repo.load();
+    expect(restored.settings?.lastControlDate).toBe('2026-01-04');
+    expect(restored.controlAssessments).toEqual([completion.assessment]);
+    expect(restored.controlEvents.find((event) => event.id === completion.event.id)?.status).toBe('completed');
     repo.close();
   });
 

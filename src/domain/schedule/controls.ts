@@ -1,6 +1,7 @@
 import { addCalendarMonths, addCalendarYears, compareDates } from './dates';
 import type { IsoDate } from './dates';
 import type { AppSettings, ControlAssessment, ControlEvent } from './types';
+import { reconcilePlannedEvents } from './reconcile';
 
 export function generateControlSchedule(
   settings: AppSettings,
@@ -12,15 +13,17 @@ export function generateControlSchedule(
   let nextDate = addCalendarMonths(startDate, 3);
 
   while (compareDates(nextDate, therapyEnd) <= 0) {
-    events.push({
-      id: `control-${nextDate}`,
-      plannedDate: nextDate,
-      status: 'planned',
-      sequence: events.length + 1,
-      includes: ['cystoscopy', 'urine-cytology'],
-      createdAt: now,
-      updatedAt: now,
-    });
+    if (compareDates(nextDate, settings.inductionStartDate) >= 0) {
+      events.push({
+        id: `control-${nextDate}`,
+        plannedDate: nextDate,
+        status: 'planned',
+        sequence: events.length + 1,
+        includes: ['cystoscopy', 'urine-cytology'],
+        createdAt: now,
+        updatedAt: now,
+      });
+    }
     nextDate = addCalendarMonths(nextDate, 3);
   }
 
@@ -32,23 +35,7 @@ export function reconcileControlSchedule(
   existing: ControlEvent[],
   assessments: ControlAssessment[],
 ): ControlEvent[] {
-  const existingById = new Map(existing.map((event) => [event.id, event]));
-  const recordedEventIds = new Set(assessments.map((record) => record.eventId));
-  const generatedIds = new Set(generated.map((event) => event.id));
-
-  const merged = generated.map((event) => {
-    const previous = existingById.get(event.id);
-    if (!previous) return event;
-    if (previous.status !== 'planned' || recordedEventIds.has(previous.id)) return previous;
-    return { ...event, createdAt: previous.createdAt };
-  });
-
-  const historical = existing.filter(
-    (event) =>
-      !generatedIds.has(event.id) &&
-      (event.status !== 'planned' || recordedEventIds.has(event.id)),
-  );
-  return [...merged, ...historical].sort(sortControls);
+  return reconcilePlannedEvents(generated, existing, assessments);
 }
 
 export function completeControlEvent(
@@ -65,6 +52,33 @@ export function completeControlEvent(
       includes: ['cystoscopy', 'urine-cytology'],
       createdAt: now,
     },
+  };
+}
+
+export function applyControlCompletion(
+  settings: AppSettings,
+  existingEvents: ControlEvent[],
+  existingAssessments: ControlAssessment[],
+  completion: { event: ControlEvent; assessment: ControlAssessment },
+  now = new Date().toISOString(),
+): { settings: AppSettings; controlEvents: ControlEvent[]; controlAssessments: ControlAssessment[] } {
+  const controlAssessments = [
+    ...existingAssessments.filter((record) => record.eventId !== completion.assessment.eventId),
+    completion.assessment,
+  ];
+  const latestActualDate = controlAssessments.reduce(
+    (latest, record) => compareDates(record.actualDate, latest) > 0 ? record.actualDate : latest,
+    settings.lastControlDate ?? completion.assessment.actualDate,
+  );
+  const nextSettings = { ...settings, lastControlDate: latestActualDate, updatedAt: now };
+  const existingWithCompletion = existingEvents.map((event) =>
+    event.id === completion.event.id ? completion.event : event,
+  );
+  const generated = generateControlSchedule(nextSettings, now);
+  return {
+    settings: nextSettings,
+    controlEvents: reconcileControlSchedule(generated, existingWithCompletion, controlAssessments),
+    controlAssessments,
   };
 }
 

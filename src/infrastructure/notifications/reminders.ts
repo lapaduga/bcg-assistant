@@ -63,5 +63,5 @@ export function reminderId(value: string): number {
   for (let index = 0; index < value.length; index += 1) {
     hash = (Math.imul(31, hash) + value.charCodeAt(index)) | 0;
   }
-  return Math.abs(hash) || 1;
+  return (hash >>> 0) % 2_147_483_647 || 1;
 }

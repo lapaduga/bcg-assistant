@@ -1,4 +1,4 @@
-export const MEDICAL_RULES_VERSION = '1.2.0';
+export const MEDICAL_RULES_VERSION = '1.2.1';
 
 export const MEDICAL_DISCLAIMER =
   'Приложение помогает следовать назначениям врача, но не ставит диагнозы и не заменяет медицинскую консультацию.';

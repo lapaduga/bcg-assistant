@@ -45,19 +45,17 @@ export function DurationFields({ draft, update }: FieldsProps) {
 
 export function RegimenFields({ draft, update }: FieldsProps) {
   return (
-    <>
-      <fieldset className="choice-fieldset">
-        <legend>Назначенный режим поддерживающей терапии</legend>
-        <label className={`choice-card ${draft.regimen === 'swog' ? 'choice-card--selected' : ''}`}>
-          <input type="radio" name="regimen" checked={draft.regimen === 'swog'} onChange={() => update('regimen', 'swog')} />
-          <span><strong>SWOG</strong><small>Поддерживающие серии из трёх введений</small></span>
-        </label>
-        <label className={`choice-card ${draft.regimen === 'monthly' ? 'choice-card--selected' : ''}`}>
-          <input type="radio" name="regimen" checked={draft.regimen === 'monthly'} onChange={() => update('regimen', 'monthly')} />
-          <span><strong>Ежемесячное введение</strong><small>Одно введение каждый календарный месяц</small></span>
-        </label>
-      </fieldset>
-    </>
+    <fieldset className="choice-fieldset">
+      <legend>Назначенный режим поддерживающей терапии</legend>
+      <label className={`choice-card ${draft.regimen === 'swog' ? 'choice-card--selected' : ''}`}>
+        <input type="radio" name="regimen" checked={draft.regimen === 'swog'} onChange={() => update('regimen', 'swog')} />
+        <span><strong>SWOG</strong><small>Поддерживающие серии из трёх введений</small></span>
+      </label>
+      <label className={`choice-card ${draft.regimen === 'monthly' ? 'choice-card--selected' : ''}`}>
+        <input type="radio" name="regimen" checked={draft.regimen === 'monthly'} onChange={() => update('regimen', 'monthly')} />
+        <span><strong>Ежемесячное введение</strong><small>Одно введение каждый календарный месяц</small></span>
+      </label>
+    </fieldset>
   );
 }
 

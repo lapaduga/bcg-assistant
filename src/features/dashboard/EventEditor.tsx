@@ -70,7 +70,7 @@ export function EventEditor({ action, today, onClose, onBcgSave, onControlSave }
           hint={isComplete ? 'Дата и сведения о выполнении сохранятся отдельно от плана.' : 'Изменится только это событие. Остальные даты останутся прежними.'}
           error={error}
         >
-          <input id="event-date" type="date" value={date} onChange={(event) => { setDate(event.target.value); setError(''); }} />
+          <input id="event-date" type="date" max={isComplete ? today : undefined} value={date} onChange={(event) => { setDate(event.target.value); setError(''); }} />
         </Field>
         <div className="form-actions">
           <Button variant="secondary" onClick={onClose}>Отмена</Button>

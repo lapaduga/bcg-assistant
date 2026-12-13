@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildReminders, futureReminders, notificationTime } from './reminders';
+import { buildReminders, futureReminders, notificationTime, reminderId } from './reminders';
 import { generateBcgSchedule } from '../../domain/schedule/bcg';
 import { generateControlSchedule } from '../../domain/schedule/controls';
 import type { AppSettings } from '../../domain/schedule/types';
@@ -54,6 +54,15 @@ describe('Напоминания', () => {
     expect(new Set(reminders.map((reminder) => reminder.id)).size).toBe(2);
     expect(futureReminders(reminders, new Date(2025, 11, 31, 18, 30))).toHaveLength(1);
     expect(futureReminders(reminders, new Date(2025, 11, 31, 18, 30))[0].hour).toBe(9);
+  });
+
+  it('создаёт целые идентификаторы в допустимом диапазоне', () => {
+    for (const value of ['first', 'bcg-induction-1-2026-01-01-day-before', 'контроль', 'x'.repeat(1000)]) {
+      const id = reminderId(value);
+      expect(Number.isInteger(id)).toBe(true);
+      expect(id).toBeGreaterThanOrEqual(1);
+      expect(id).toBeLessThanOrEqual(2_147_483_647);
+    }
   });
 
   it('не выводит диагноз или симптомы в тексте уведомления', () => {

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { CheckCircle2, CloudOff, LockKeyhole, ShieldPlus } from 'lucide-react';
 import { generateBcgSchedule, reconcileBcgSchedule } from './domain/schedule/bcg';
-import { generateControlSchedule, reconcileControlSchedule } from './domain/schedule/controls';
+import { applyControlCompletion, generateControlSchedule, reconcileControlSchedule } from './domain/schedule/controls';
 import { todayIso } from './domain/schedule/dates';
 import { EMPTY_APP_DATA } from './domain/schedule/types';
 import type { AppData, AppSettings, BcgAdministration, BcgEvent, ControlAssessment, ControlEvent, SymptomEntry } from './domain/schedule/types';
@@ -19,8 +19,12 @@ import { BottomNavigation } from './shared/ui/BottomNavigation';
 import type { AppTab } from './shared/ui/BottomNavigation';
 
 export default function App() {
-  const repository = useRef(new DexieStorageRepository()).current;
-  const notifications = useRef(createNotificationService()).current;
+  const repositoryRef = useRef<DexieStorageRepository | null>(null);
+  const notificationsRef = useRef<ReturnType<typeof createNotificationService> | null>(null);
+  if (!repositoryRef.current) repositoryRef.current = new DexieStorageRepository();
+  if (!notificationsRef.current) notificationsRef.current = createNotificationService();
+  const repository = repositoryRef.current;
+  const notifications = notificationsRef.current;
   const [data, setData] = useState<AppData>(EMPTY_APP_DATA);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
@@ -91,9 +95,21 @@ export default function App() {
   };
 
   const saveControlEvent = async (event: ControlEvent, assessment?: ControlAssessment) => {
-    await repository.saveControlEvent(event, assessment);
+    if (assessment && data.settings) {
+      const result = applyControlCompletion(
+        data.settings,
+        data.controlEvents,
+        data.controlAssessments,
+        { event, assessment },
+      );
+      await repository.saveControlCompletion(result.settings, result.controlEvents, assessment);
+    } else {
+      await repository.saveControlEvent(event, assessment);
+    }
     await refresh();
-    setToast(assessment ? 'Обследование отмечено выполненным' : 'Дата обследования обновлена. График БЦЖ не изменился');
+    setToast(assessment
+      ? 'Обследование отмечено. Следующие автоматические контроли рассчитаны от фактической даты'
+      : 'Дата обследования обновлена. График БЦЖ не изменился');
   };
 
   const saveSymptoms = async (entry: SymptomEntry) => {
@@ -128,7 +144,7 @@ export default function App() {
     document.body.appendChild(link);
     link.click();
     link.remove();
-    URL.revokeObjectURL(url);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     setToast('Резервная копия JSON сформирована');
   };
 

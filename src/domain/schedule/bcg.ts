@@ -1,6 +1,7 @@
 import { addCalendarDays, addCalendarMonths, addCalendarYears, compareDates } from './dates';
 import type { IsoDate } from './dates';
 import type { AppSettings, BcgAdministration, BcgEvent } from './types';
+import { reconcilePlannedEvents } from './reconcile';
 
 const SWOG_MONTHS = {
   1: [3, 6, 12],
@@ -79,24 +80,7 @@ export function reconcileBcgSchedule(
   existing: BcgEvent[],
   administrations: BcgAdministration[],
 ): BcgEvent[] {
-  const existingById = new Map(existing.map((event) => [event.id, event]));
-  const recordedEventIds = new Set(administrations.map((record) => record.eventId));
-  const generatedIds = new Set(generated.map((event) => event.id));
-
-  const merged = generated.map((event) => {
-    const previous = existingById.get(event.id);
-    if (!previous) return event;
-    if (previous.status !== 'planned' || recordedEventIds.has(previous.id)) return previous;
-    return { ...event, createdAt: previous.createdAt };
-  });
-
-  const historical = existing.filter(
-    (event) =>
-      !generatedIds.has(event.id) &&
-      (event.status !== 'planned' || recordedEventIds.has(event.id)),
-  );
-
-  return [...merged, ...historical].sort(sortEvents);
+  return reconcilePlannedEvents(generated, existing, administrations);
 }
 
 export function completeBcgEvent(

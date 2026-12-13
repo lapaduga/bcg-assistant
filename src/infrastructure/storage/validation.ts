@@ -53,6 +53,7 @@ function validateSettings(value: unknown): AppSettings {
   date(item.inductionStartDate, 'inductionStartDate');
   optionalDate(item.previousBcgDate, 'previousBcgDate');
   optionalDate(item.lastControlDate, 'lastControlDate');
+  if (item.regimen === 'monthly' && item.previousBcgDate === undefined) fail('previousBcgDate');
   bool(item.notificationsEnabled, 'notificationsEnabled');
   bool(item.setupCompleted, 'setupCompleted');
   text(item.updatedAt, 'updatedAt');
@@ -128,10 +129,16 @@ function validateSymptoms(value: unknown): SymptomEntry {
   if (!['none', 'local', 'contact', 'doctor', 'emergency'].includes(String(item.resultLevel))) {
     fail('symptoms.resultLevel');
   }
-  if (item.temperature !== undefined && (typeof item.temperature !== 'number' || !Number.isFinite(item.temperature))) {
+  if (
+    item.temperature !== undefined &&
+    (typeof item.temperature !== 'number' || !Number.isFinite(item.temperature) || item.temperature < 30 || item.temperature > 45)
+  ) {
     fail('symptoms.temperature');
   }
-  if (item.nocturiaEpisodes !== undefined) integer(item.nocturiaEpisodes, 'symptoms.nocturiaEpisodes');
+  if (item.nocturiaEpisodes !== undefined) {
+    integer(item.nocturiaEpisodes, 'symptoms.nocturiaEpisodes');
+    if (item.nocturiaEpisodes > 50) fail('symptoms.nocturiaEpisodes');
+  }
   return item as unknown as SymptomEntry;
 }
 
@@ -150,7 +157,7 @@ function date(value: unknown, name: string): void {
 }
 
 function optionalDate(value: unknown, name: string): void {
-  if (value !== undefined && value !== '') date(value, name);
+  if (value !== undefined) date(value, name);
 }
 
 function text(value: unknown, name: string): void {
@@ -161,7 +168,7 @@ function bool(value: unknown, name: string): void {
   if (typeof value !== 'boolean') fail(name);
 }
 
-function integer(value: unknown, name: string): void {
+function integer(value: unknown, name: string): asserts value is number {
   if (typeof value !== 'number' || !Number.isInteger(value) || value < 0) fail(name);
 }
 

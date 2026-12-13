@@ -98,6 +98,23 @@ export class DexieStorageRepository implements StorageRepository {
     );
   }
 
+  async saveControlCompletion(
+    settings: AppSettings,
+    events: ControlEvent[],
+    assessment: ControlAssessment,
+  ): Promise<void> {
+    await this.database.transaction(
+      'rw',
+      [this.database.settings, this.database.controlEvents, this.database.controlAssessments],
+      async () => {
+        await this.database.settings.put(settings);
+        await this.database.controlEvents.clear();
+        await this.database.controlEvents.bulkPut(events);
+        await this.database.controlAssessments.put(assessment);
+      },
+    );
+  }
+
   async addSymptomEntry(entry: SymptomEntry): Promise<void> {
     await this.database.symptomEntries.add(entry);
   }
