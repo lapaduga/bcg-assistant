@@ -875,6 +875,8 @@ svg {
 }
 
 .segmented {
+  width: 100%;
+  min-width: 0;
   padding: 4px;
   display: flex;
   background: #e8f0f4;
@@ -882,6 +884,7 @@ svg {
 }
 
 .segmented label {
+  min-width: 0;
   min-height: 46px;
   padding: 0.55rem 0.8rem;
   display: flex;
@@ -984,6 +987,13 @@ svg {
   margin-bottom: 1.25rem;
   display: grid;
   gap: 1.5rem;
+}
+
+.settings-sections + .button {
+  width: 100%;
+  max-width: 420px;
+  margin-inline: auto;
+  display: flex;
 }
 
 .settings-sections > section {

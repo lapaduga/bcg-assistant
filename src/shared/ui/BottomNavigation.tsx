@@ -6,7 +6,7 @@ const ITEMS = [
   { id: 'schedule', label: 'Сроки', icon: CalendarDays },
   { id: 'symptoms', label: 'Симптомы', icon: HeartPulse },
   { id: 'preparation', label: 'Подготовка', icon: ClipboardCheck },
-  { id: 'aftercare', label: 'После инстилляции', icon: FileHeart },
+  { id: 'aftercare', label: 'После БЦЖ', icon: FileHeart },
   { id: 'data', label: 'Данные', icon: Settings2 },
 ] as const;
 
