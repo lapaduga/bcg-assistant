@@ -5,6 +5,7 @@ export type NotificationPermission = 'granted' | 'denied' | 'prompt' | 'unsuppor
 export interface Reminder {
   id: string;
   date: IsoDate;
+  hour: number;
   title: string;
   body: string;
 }

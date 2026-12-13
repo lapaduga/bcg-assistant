@@ -7,7 +7,7 @@ export type EventStatus = 'planned' | 'completed' | 'rescheduled' | 'missed' | '
 
 export interface AppSettings {
   id: 'app';
-  riskGroup: RiskGroup;
+  riskGroup?: RiskGroup;
   lastTurDate: IsoDate;
   inductionStartDate: IsoDate;
   durationYears: TreatmentDuration;

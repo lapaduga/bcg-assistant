@@ -128,7 +128,7 @@ type EventButtonProps = {
 function EventButtons({ target, event, onEdit, onMissed }: EventButtonProps) {
   return (
     <div className="day-event__actions">
-      <Button variant="secondary" icon={<Check size={18} />} onClick={() => onEdit(target === 'bcg' ? { target, event: event as BcgEvent, mode: 'complete' } : { target, event: event as ControlEvent, mode: 'complete' })}>Выполнено</Button>
+      <Button variant="secondary" className="complete-button" icon={<Check size={18} />} onClick={() => onEdit(target === 'bcg' ? { target, event: event as BcgEvent, mode: 'complete' } : { target, event: event as ControlEvent, mode: 'complete' })}>Выполнено</Button>
       <Button variant="ghost" icon={<CalendarClock size={18} />} onClick={() => onEdit(target === 'bcg' ? { target, event: event as BcgEvent, mode: 'reschedule' } : { target, event: event as ControlEvent, mode: 'reschedule' })}>Перенести</Button>
       <Button variant="ghost" icon={<Pencil size={18} />} onClick={() => onEdit(target === 'bcg' ? { target, event: event as BcgEvent, mode: 'edit' } : { target, event: event as ControlEvent, mode: 'edit' })}>Изменить дату</Button>
       <Button variant="ghost" icon={<XCircle size={18} />} onClick={onMissed}>Пропущено</Button>

@@ -68,7 +68,7 @@ describe('Dexie StorageRepository', () => {
     await repo.addSymptomEntry(symptomEntry);
     const backup = await repo.exportBackup();
     expect(backup.format).toBe(BACKUP_FORMAT);
-    expect(backup.medicalRulesVersion).toBe('1.0.0');
+    expect(backup.medicalRulesVersion).toBe('1.2.0');
 
     await repo.clear();
     expect((await repo.load()).settings).toBeNull();

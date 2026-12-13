@@ -1,31 +1,52 @@
-import { compareDates, todayIso } from '../../domain/schedule/dates';
+import { addCalendarDays, compareDates, todayIso } from '../../domain/schedule/dates';
+import type { IsoDate } from '../../domain/schedule/dates';
 import { isUpcoming } from '../../domain/schedule/bcg';
 import type { AppData } from '../../domain/schedule/types';
 import type { Reminder } from './types';
+
+interface ReminderEvent {
+  id: string;
+  date: IsoDate;
+  kind: 'bcg' | 'control';
+}
 
 export function buildReminders(data: AppData, today = todayIso()): Reminder[] {
   const bcg = data.bcgEvents
     .filter(isUpcoming)
     .filter((event) => compareDates(event.plannedDate, today) >= 0)
-    .map((event): Reminder => ({
-      id: `bcg-${event.id}-${event.plannedDate}`,
-      date: event.plannedDate,
-      title: 'Напоминание о процедуре',
-      body: 'Сегодня запланировано введение БЦЖ.',
-    }));
+    .flatMap((event) => remindersForEvent({ id: event.id, date: event.plannedDate, kind: 'bcg' }));
   const controls = data.controlEvents
     .filter(
       (event) =>
         (event.status === 'planned' || event.status === 'rescheduled' || event.status === 'edited') &&
         compareDates(event.plannedDate, today) >= 0,
     )
-    .map((event): Reminder => ({
-      id: `control-${event.id}-${event.plannedDate}`,
-      date: event.plannedDate,
-      title: 'Напоминание об обследовании',
-      body: 'Сегодня запланированы цистоскопия и цитология мочи.',
-    }));
-  return [...bcg, ...controls].sort((left, right) => compareDates(left.date, right.date));
+    .flatMap((event) => remindersForEvent({ id: event.id, date: event.plannedDate, kind: 'control' }));
+  return [...bcg, ...controls]
+    .filter((reminder) => compareDates(reminder.date, today) >= 0)
+    .sort((left, right) => compareDates(left.date, right.date) || left.hour - right.hour);
+}
+
+function remindersForEvent(event: ReminderEvent): Reminder[] {
+  const isBcg = event.kind === 'bcg';
+  const subject = isBcg ? 'введение БЦЖ' : 'цистоскопия и цитология мочи';
+  const title = isBcg ? 'Напоминание о процедуре' : 'Напоминание об обследовании';
+  return [
+    {
+      id: `${event.kind}-${event.id}-${event.date}-day-before`,
+      date: addCalendarDays(event.date, -1),
+      hour: 18,
+      title,
+      body: `Завтра запланировано: ${subject}.`,
+    },
+    {
+      id: `${event.kind}-${event.id}-${event.date}-same-day`,
+      date: event.date,
+      hour: 9,
+      title,
+      body: `Сегодня запланировано: ${subject}.`,
+    },
+  ];
 }
 
 export function notificationTime(date: string, hour = 9): Date {
@@ -34,7 +55,7 @@ export function notificationTime(date: string, hour = 9): Date {
 }
 
 export function futureReminders(reminders: Reminder[], now = new Date()): Reminder[] {
-  return reminders.filter((reminder) => notificationTime(reminder.date).getTime() > now.getTime());
+  return reminders.filter((reminder) => notificationTime(reminder.date, reminder.hour).getTime() > now.getTime());
 }
 
 export function reminderId(value: string): number {

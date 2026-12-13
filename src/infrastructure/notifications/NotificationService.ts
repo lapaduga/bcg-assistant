@@ -21,7 +21,7 @@ class NativeNotificationService implements NotificationService {
       id: reminderId(reminder.id),
       title: reminder.title,
       body: reminder.body,
-      schedule: { at: notificationTime(reminder.date), allowWhileIdle: true },
+      schedule: { at: notificationTime(reminder.date, reminder.hour), allowWhileIdle: true },
       extra: { eventId: reminder.id },
     }));
     if (notifications.length > 0) await LocalNotifications.schedule({ notifications });
@@ -57,7 +57,7 @@ class WebNotificationService implements NotificationService {
     this.cancelAll();
     if ((await this.getPermission()) !== 'granted') return;
     futureReminders(reminders).forEach((reminder) => {
-      const delay = notificationTime(reminder.date).getTime() - Date.now();
+      const delay = notificationTime(reminder.date, reminder.hour).getTime() - Date.now();
       if (delay > 2_147_483_647) return;
       const timer = window.setTimeout(() => void this.show(reminder), delay);
       this.timers.set(reminder.id, timer);

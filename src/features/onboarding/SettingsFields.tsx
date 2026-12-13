@@ -7,42 +7,16 @@ interface FieldsProps {
   update: <Key extends keyof SettingsDraft>(key: Key, value: SettingsDraft[Key]) => void;
 }
 
-export function RiskFields({ draft, update }: FieldsProps) {
-  return (
-    <fieldset className="choice-fieldset">
-      <legend>Группа риска, определённая врачом</legend>
-      <label className={`choice-card ${draft.riskGroup === 'intermediate' ? 'choice-card--selected' : ''}`}>
-        <input
-          type="radio"
-          name="risk"
-          checked={draft.riskGroup === 'intermediate'}
-          onChange={() => update('riskGroup', 'intermediate')}
-        />
-        <span><strong>Промежуточный</strong><small>Промежуточная группа риска</small></span>
-      </label>
-      <label className={`choice-card ${draft.riskGroup === 'high' ? 'choice-card--selected' : ''}`}>
-        <input
-          type="radio"
-          name="risk"
-          checked={draft.riskGroup === 'high'}
-          onChange={() => update('riskGroup', 'high')}
-        />
-        <span><strong>Высокий</strong><small>Высокая группа риска</small></span>
-      </label>
-    </fieldset>
-  );
-}
-
 export function TreatmentDateFields({ draft, errors, update }: FieldsProps) {
   return (
     <>
-      <Field label="Дата последней ТУР" htmlFor="last-tur" error={errors.lastTurDate}>
+      <Field label="Дата последней ТУР мочевого пузыря" htmlFor="last-tur" error={errors.lastTurDate}>
         <input id="last-tur" type="date" value={draft.lastTurDate} onChange={(event) => update('lastTurDate', event.target.value)} />
       </Field>
       <Field
         label="Дата начала индукционного курса БЦЖ (D0)"
         htmlFor="induction-start"
-        hint="Введите фактическую дату, указанную врачом. Она не рассчитывается от даты ТУР."
+        hint="Введите фактическую дату, указанную врачом. Она не рассчитывается от даты ТУР мочевого пузыря."
         error={errors.inductionStartDate}
       >
         <input id="induction-start" type="date" value={draft.inductionStartDate} onChange={(event) => update('inductionStartDate', event.target.value)} />
@@ -51,24 +25,29 @@ export function TreatmentDateFields({ draft, errors, update }: FieldsProps) {
   );
 }
 
+export function DurationFields({ draft, update }: FieldsProps) {
+  return (
+    <fieldset className="choice-fieldset">
+      <legend>На какой срок Вам назначена БЦЖ-терапия?</legend>
+      <div className="segmented">
+        <label className={draft.durationYears === 1 ? 'selected' : ''}>
+          <input type="radio" name="duration" checked={draft.durationYears === 1} onChange={() => update('durationYears', 1)} />
+          1 год
+        </label>
+        <label className={draft.durationYears === 3 ? 'selected' : ''}>
+          <input type="radio" name="duration" checked={draft.durationYears === 3} onChange={() => update('durationYears', 3)} />
+          3 года
+        </label>
+      </div>
+    </fieldset>
+  );
+}
+
 export function RegimenFields({ draft, update }: FieldsProps) {
   return (
     <>
       <fieldset className="choice-fieldset">
-        <legend>Длительность лечения</legend>
-        <div className="segmented">
-          <label className={draft.durationYears === 1 ? 'selected' : ''}>
-            <input type="radio" name="duration" checked={draft.durationYears === 1} onChange={() => update('durationYears', 1)} />
-            1 год
-          </label>
-          <label className={draft.durationYears === 3 ? 'selected' : ''}>
-            <input type="radio" name="duration" checked={draft.durationYears === 3} onChange={() => update('durationYears', 3)} />
-            3 года
-          </label>
-        </div>
-      </fieldset>
-      <fieldset className="choice-fieldset">
-        <legend>Назначенный режим</legend>
+        <legend>Назначенный режим поддерживающей терапии</legend>
         <label className={`choice-card ${draft.regimen === 'swog' ? 'choice-card--selected' : ''}`}>
           <input type="radio" name="regimen" checked={draft.regimen === 'swog'} onChange={() => update('regimen', 'swog')} />
           <span><strong>SWOG</strong><small>Поддерживающие серии из трёх введений</small></span>

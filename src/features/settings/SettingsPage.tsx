@@ -2,10 +2,11 @@ import { useRef, useState } from 'react';
 import { Bell, Database, Download, FileJson, Save, ShieldCheck, Trash2, Upload } from 'lucide-react';
 import { MEDICAL_DISCLAIMER, MEDICAL_RULES_VERSION, PRIVACY_NOTE } from '../../domain/medical-content/rules';
 import type { AppSettings } from '../../domain/schedule/types';
+import { notificationAvailabilityText } from '../../infrastructure/notifications';
 import type { NotificationPermission } from '../../infrastructure/notifications/types';
 import { Button } from '../../shared/ui/Button';
 import { Card } from '../../shared/ui/Card';
-import { HistoryFields, RegimenFields, RiskFields, TreatmentDateFields } from '../onboarding/SettingsFields';
+import { DurationFields, HistoryFields, RegimenFields, TreatmentDateFields } from '../onboarding/SettingsFields';
 import { draftToSettings, settingsToDraft, validateDraft } from '../onboarding/settingsDraft';
 import type { SettingsDraft, SettingsErrors } from '../onboarding/settingsDraft';
 
@@ -67,12 +68,11 @@ export function SettingsPage({ settings, permission, onSave, onEnableNotificatio
 
       <Card>
         <div className="card-heading"><div><p className="eyebrow">Назначения врача</p><h2>Параметры графика</h2></div></div>
-        <p className="muted">При изменении схемы история выполненных и вручную изменённых событий сохраняется. Для перехода на ежемесячный режим подтвердите дату предыдущего введения.</p>
+        <p className="muted">При изменении режима история выполненных и вручную изменённых событий сохраняется. Для перехода на ежемесячный режим подтвердите дату предыдущего введения.</p>
         <form onSubmit={(event) => { event.preventDefault(); void save(); }}>
           <div className="settings-sections">
-            <section><h3>Группа риска</h3><RiskFields draft={draft} errors={errors} update={update} /></section>
             <section><h3>Основные даты</h3><TreatmentDateFields draft={draft} errors={errors} update={update} /></section>
-            <section><h3>Схема</h3><RegimenFields draft={draft} errors={errors} update={update} /></section>
+            <section><h3>Срок лечения и режим поддерживающей терапии</h3><DurationFields draft={draft} errors={errors} update={update} /><RegimenFields draft={draft} errors={errors} update={update} /></section>
             <section><h3>Предыдущие процедуры</h3><HistoryFields draft={draft} errors={errors} update={update} /></section>
           </div>
           <Button type="submit" disabled={saving} icon={<Save size={20} />}>{saving ? 'Сохраняем…' : 'Сохранить и пересчитать'}</Button>
@@ -82,6 +82,7 @@ export function SettingsPage({ settings, permission, onSave, onEnableNotificatio
       <Card>
         <div className="card-heading"><div><p className="eyebrow">Напоминания</p><h2>Уведомления</h2></div><Bell aria-hidden="true" /></div>
         <p>{settings.notificationsEnabled && permission === 'granted' ? 'Уведомления включены.' : 'Уведомления выключены или не разрешены системой.'} Предстоящие события всегда доступны на главном экране.</p>
+        <p className="muted">{notificationAvailabilityText}</p>
         {permission !== 'granted' && permission !== 'unsupported' && permission !== 'denied' && <Button variant="secondary" icon={<Bell size={20} />} onClick={onEnableNotifications}>Включить напоминания</Button>}
         {settings.notificationsEnabled && permission === 'granted' && <Button variant="secondary" onClick={onEnableNotifications}>Обновить напоминания</Button>}
       </Card>

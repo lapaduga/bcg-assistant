@@ -31,10 +31,29 @@ describe('Напоминания', () => {
   });
 
   it('отбрасывает время уведомления, которое уже прошло сегодня', () => {
-    const reminders = [{ id: 'one', date: '2026-01-01', title: 'Напоминание', body: 'Процедура' }];
+    const reminders = [{ id: 'one', date: '2026-01-01', hour: 9, title: 'Напоминание', body: 'Процедура' }];
     expect(futureReminders(reminders, new Date(2026, 0, 1, 8, 0))).toHaveLength(1);
     expect(futureReminders(reminders, new Date(2026, 0, 1, 10, 0))).toHaveLength(0);
     expect(notificationTime('2026-01-01').getHours()).toBe(9);
+  });
+
+  it('создаёт напоминания за день в 18:00 и в день процедуры в 09:00', () => {
+    const reminders = buildReminders({
+      settings,
+      bcgEvents: generateBcgSchedule(settings).slice(0, 1),
+      administrations: [],
+      controlEvents: [],
+      controlAssessments: [],
+      symptomEntries: [],
+    }, '2025-12-31');
+
+    expect(reminders.map((reminder) => ({ date: reminder.date, hour: reminder.hour }))).toEqual([
+      { date: '2025-12-31', hour: 18 },
+      { date: '2026-01-01', hour: 9 },
+    ]);
+    expect(new Set(reminders.map((reminder) => reminder.id)).size).toBe(2);
+    expect(futureReminders(reminders, new Date(2025, 11, 31, 18, 30))).toHaveLength(1);
+    expect(futureReminders(reminders, new Date(2025, 11, 31, 18, 30))[0].hour).toBe(9);
   });
 
   it('не выводит диагноз или симптомы в тексте уведомления', () => {

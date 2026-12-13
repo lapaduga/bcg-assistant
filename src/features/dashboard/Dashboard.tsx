@@ -41,15 +41,21 @@ export function Dashboard({ data, today, permission, onEnableNotifications, onEd
       </div>
 
       {(!settings?.notificationsEnabled || permission !== 'granted') && (
-        <Card tone="warning" className="notification-banner">
-          <BellOff aria-hidden="true" />
+        <Card tone={permission === 'unsupported' ? 'blue' : 'warning'} className="notification-banner">
+          {permission === 'unsupported' ? <Bell aria-hidden="true" /> : <BellOff aria-hidden="true" />}
           <div>
-            <h2>{permission === 'unsupported' ? 'Системные уведомления недоступны' : permission === 'denied' ? 'Уведомления выключены в настройках' : 'Напоминания выключены'}</h2>
+            <h2>{permission === 'unsupported' ? 'Напоминания внутри приложения' : permission === 'denied' ? 'Уведомления выключены в настройках' : 'Напоминания выключены'}</h2>
             <p>{permission === 'unsupported'
-              ? 'Ориентируйтесь на предстоящие события внутри приложения.'
+              ? 'Этот браузер не поддерживает системные уведомления. Все даты сохранены, а предстоящие события показаны ниже.'
               : permission === 'denied'
                 ? 'Разрешите уведомления в настройках браузера или операционной системы. События также доступны внутри приложения.'
                 : 'Включите напоминания, чтобы не пропустить назначенные события.'}</p>
+            {permission === 'unsupported' && (
+              <details className="notification-help">
+                <summary>Как проверить уведомления на iPhone</summary>
+                <p>Откройте сайт в Safari, выберите «Поделиться» → «На экран “Домой”», затем запустите приложение с созданной иконки. Проверьте раздел «Данные» → «Уведомления». Если системная функция останется недоступной, используйте список событий в приложении.</p>
+              </details>
+            )}
             {permission !== 'unsupported' && permission !== 'denied' && <Button variant="secondary" icon={<Bell size={19} />} onClick={onEnableNotifications}>Включить напоминания</Button>}
           </div>
         </Card>
@@ -64,7 +70,7 @@ export function Dashboard({ data, today, permission, onEnableNotifications, onEd
             <span>{nextBcg.kind === 'induction' ? `Индукция · ${nextBcg.sequence} из 6` : nextBcg.regimen === 'swog' ? `Поддерживающая серия · месяц ${nextBcg.seriesMonth}` : 'Ежемесячное введение'}</span>
           </div>
           <div className="event-actions">
-            <Button icon={<Check size={20} />} onClick={() => onEdit({ target: 'bcg', event: nextBcg, mode: 'complete' })}>Отметить выполнено</Button>
+            <Button variant="secondary" className="complete-button" icon={<Check size={20} />} onClick={() => onEdit({ target: 'bcg', event: nextBcg, mode: 'complete' })}>Отметить выполнено</Button>
             <Button variant="secondary" icon={<CalendarClock size={20} />} onClick={() => onEdit({ target: 'bcg', event: nextBcg, mode: 'reschedule' })}>Перенести</Button>
             <Button variant="ghost" icon={<Pencil size={19} />} onClick={() => onEdit({ target: 'bcg', event: nextBcg, mode: 'edit' })}>Изменить дату</Button>
           </div>
@@ -78,7 +84,7 @@ export function Dashboard({ data, today, permission, onEnableNotifications, onEd
       <div className="dashboard-grid">
         {currentSeries.length > 0 && (
           <Card>
-            <div className="card-heading"><div><p className="eyebrow">Текущая серия</p><h2>Ближайшие введения</h2></div></div>
+            <div className="card-heading"><div><p className="eyebrow">Текущая серия</p><h2>Ближайшие введения БЦЖ</h2></div></div>
             <div className="compact-list">
               {currentSeries.map((event) => <EventLine key={event.id} event={event} />)}
             </div>
@@ -92,7 +98,7 @@ export function Dashboard({ data, today, permission, onEnableNotifications, onEd
               <p>Цистоскопия и цитология мочи</p>
               <StatusBadge status={nextControl.status} />
               <div className="event-actions event-actions--compact">
-                <Button variant="secondary" icon={<Check size={19} />} onClick={() => onEdit({ target: 'control', event: nextControl, mode: 'complete' })}>Отметить выполнено</Button>
+                <Button variant="secondary" className="complete-button" icon={<Check size={19} />} onClick={() => onEdit({ target: 'control', event: nextControl, mode: 'complete' })}>Отметить выполнено</Button>
                 <Button variant="ghost" icon={<Pencil size={19} />} onClick={() => onEdit({ target: 'control', event: nextControl, mode: 'edit' })}>Изменить дату</Button>
               </div>
             </>

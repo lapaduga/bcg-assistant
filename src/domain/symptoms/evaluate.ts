@@ -26,8 +26,9 @@ export function evaluateSymptoms(input: SymptomInput): SymptomAssessment {
   }
 
   const recommendations: string[] = [];
+  const hasHighTemperature = input.temperature !== undefined && input.temperature > 38;
   const needsDoctor =
-    (input.temperature !== undefined && input.temperature > 38) ||
+    hasHighTemperature ||
     (input.burning && input.burningSeverity === 'severe') ||
     input.frequentPainfulUrgency ||
     input.weakness ||
@@ -49,7 +50,7 @@ export function evaluateSymptoms(input: SymptomInput): SymptomAssessment {
     input.visibleBlood ||
     input.frequentUrination;
 
-  if (hasLocalSymptoms) recommendations.push(GEPAN_DOCTOR_TEXT);
+  if (hasLocalSymptoms && !hasHighTemperature) recommendations.push(GEPAN_DOCTOR_TEXT);
 
   let level: SymptomLevel = 'none';
   let title = 'Экстренных признаков не отмечено';

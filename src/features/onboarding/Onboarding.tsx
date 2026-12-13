@@ -4,11 +4,11 @@ import { Button } from '../../shared/ui/Button';
 import { Card } from '../../shared/ui/Card';
 import { MEDICAL_DISCLAIMER, PRIVACY_NOTE } from '../../domain/medical-content/rules';
 import type { AppSettings } from '../../domain/schedule/types';
-import { HistoryFields, RegimenFields, RiskFields, TreatmentDateFields } from './SettingsFields';
+import { DurationFields, HistoryFields, RegimenFields, TreatmentDateFields } from './SettingsFields';
 import { INITIAL_SETTINGS_DRAFT, draftToSettings, validateDraft } from './settingsDraft';
 import type { SettingsDraft, SettingsErrors } from './settingsDraft';
 
-const STEPS = ['Группа риска', 'Основные даты', 'Схема лечения', 'Предыдущие процедуры'];
+const STEPS = ['Срок БЦЖ-терапии', 'Основные даты', 'Режим поддерживающей терапии', 'Предыдущие процедуры'];
 
 export function Onboarding({ onComplete }: { onComplete: (settings: AppSettings) => Promise<void> }) {
   const [step, setStep] = useState(0);
@@ -49,7 +49,7 @@ export function Onboarding({ onComplete }: { onComplete: (settings: AppSettings)
     <main className="onboarding">
       <div className="onboarding__brand">
         <span className="brand-mark"><ShieldPlus aria-hidden="true" /></span>
-        <div><h1>БЦЖ Помощник</h1><p>Личный календарь терапии Имурон-Вак</p></div>
+        <div><h1>Календарь БЦЖ-терапии пациента</h1><p>Личный календарь терапии Имурон-Вак</p></div>
       </div>
       <Card className="onboarding__card">
         <div className="step-progress" aria-label={`Шаг ${step + 1} из ${STEPS.length}`}>
@@ -58,14 +58,14 @@ export function Onboarding({ onComplete }: { onComplete: (settings: AppSettings)
         </div>
         <h2>{STEPS[step]}</h2>
         <p className="page-lead">
-          {step === 0 && 'Выберите группу риска из заключения вашего врача.'}
+          {step === 0 && 'Выберите срок, который назначил врач: 1 или 3 года.'}
           {step === 1 && 'Эти даты используются как независимые точки расчёта.'}
-          {step === 2 && 'Выберите схему и срок, которые назначил врач.'}
+          {step === 2 && 'Выберите режим поддерживающей терапии, который назначил врач.'}
           {step === 3 && 'Укажите уже выполненные процедуры, если они были.'}
         </p>
         <form onSubmit={(event) => { event.preventDefault(); void submit(); }}>
           <div className="form-stack">
-            {step === 0 && <RiskFields draft={draft} errors={errors} update={update} />}
+            {step === 0 && <DurationFields draft={draft} errors={errors} update={update} />}
             {step === 1 && <TreatmentDateFields draft={draft} errors={errors} update={update} />}
             {step === 2 && <RegimenFields draft={draft} errors={errors} update={update} />}
             {step === 3 && <HistoryFields draft={draft} errors={errors} update={update} />}

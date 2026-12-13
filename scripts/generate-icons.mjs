@@ -1,7 +1,7 @@
 import { deflateSync } from 'node:zlib';
 import { mkdirSync, writeFileSync } from 'node:fs';
 
-const green = [23, 107, 87, 255];
+const primary = [20, 95, 140, 255];
 const white = [255, 255, 255, 255];
 const transparent = [0, 0, 0, 0];
 
@@ -16,11 +16,11 @@ function createIcon(size, maskable = false) {
 
   for (let y = 0; y < size; y += 1) {
     for (let x = 0; x < size; x += 1) {
-      let color = maskable ? green : roundedRectPixel(x, y, size, radius) ? green : transparent;
+      let color = maskable ? primary : roundedRectPixel(x, y, size, radius) ? primary : transparent;
       if (insidePolygon(x, y, shield)) color = white;
       const inVerticalCross = x >= 238 * scale && x < 274 * scale && y >= 181 * scale && y < 337 * scale;
       const inHorizontalCross = x >= 180 * scale && x < 332 * scale && y >= 239 * scale && y < 279 * scale;
-      if (inVerticalCross || inHorizontalCross) color = green;
+      if (inVerticalCross || inHorizontalCross) color = primary;
       const offset = (y * size + x) * 4;
       pixels.set(color, offset);
     }

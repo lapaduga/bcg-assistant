@@ -52,10 +52,31 @@ describe('Правила симптомов', () => {
     expect(result.recommendations.join(' ')).not.toContain('Гепан');
   });
 
+  it('не предлагает Гепан при высокой температуре даже вместе с местными симптомами', () => {
+    const result = evaluateSymptoms({
+      ...EMPTY_SYMPTOMS,
+      temperature: 39,
+      lowerAbdominalPain: true,
+      urethralPain: true,
+      burning: true,
+      burningSeverity: 'moderate',
+      visibleBlood: true,
+      frequentUrination: true,
+      jointPain: true,
+    });
+    expect(result.level).toBe('doctor');
+    expect(result.recommendations).toContain('Обратитесь к врачу.');
+    expect(result.recommendations).toContain('Не проводите следующую БЦЖ до разрешения врача.');
+    expect(result.holdBcg).toBe(true);
+    expect(result.recommendations.join(' ')).not.toContain('Гепан');
+  });
+
   it.each([
     [{ ...EMPTY_SYMPTOMS, lowerAbdominalPain: true }],
     [{ ...EMPTY_SYMPTOMS, urethralPain: true }],
     [{ ...EMPTY_SYMPTOMS, burning: true }],
+    [{ ...EMPTY_SYMPTOMS, burning: true, burningSeverity: 'moderate' as const }],
+    [{ ...EMPTY_SYMPTOMS, burning: true, burningSeverity: 'severe' as const }],
     [{ ...EMPTY_SYMPTOMS, frequentUrination: true }],
     [{ ...EMPTY_SYMPTOMS, visibleBlood: true }],
   ])('показывает врачебную формулировку о Гепан инстилл без экстренных признаков для %o', (input) => {

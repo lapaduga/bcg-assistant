@@ -3,7 +3,7 @@ import { AlertTriangle, Check, HeartPulse, LockKeyhole, RotateCcw, Save } from '
 import { EMPTY_SYMPTOMS } from '../../domain/symptoms/defaults';
 import { evaluateSymptoms } from '../../domain/symptoms/evaluate';
 import type { SymptomAssessment, SymptomInput } from '../../domain/symptoms/evaluate';
-import { PRIVACY_NOTE } from '../../domain/medical-content/rules';
+import { GEPAN_DOCTOR_TEXT, GEPAN_SCHEDULE_ITEMS, PRIVACY_NOTE } from '../../domain/medical-content/rules';
 import type { SymptomEntry } from '../../domain/schedule/types';
 import { Button } from '../../shared/ui/Button';
 import { Card } from '../../shared/ui/Card';
@@ -53,7 +53,7 @@ export function SymptomsPage({ entries, onSave }: SymptomsPageProps) {
 
       <form onSubmit={(event) => { event.preventDefault(); void submit(); }}>
         <Card>
-          <h2>Боль и мочеиспускание</h2>
+          <h2>Местные симптомы</h2>
           <div className="toggle-list">
             <Toggle id="lower-pain" label="Боль внизу живота" checked={form.lowerAbdominalPain} onChange={(value) => set('lowerAbdominalPain', value)} />
             <Toggle id="urethral-pain" label="Боль в мочеиспускательном канале" checked={form.urethralPain} onChange={(value) => set('urethralPain', value)} />
@@ -135,13 +135,22 @@ export function SymptomsPage({ entries, onSave }: SymptomsPageProps) {
   );
 }
 
-function AssessmentResult({ assessment }: { assessment: SymptomAssessment }) {
+export function AssessmentResult({ assessment }: { assessment: SymptomAssessment }) {
   return (
     <Card tone={assessment.emergency ? 'danger' : assessment.level === 'none' ? 'green' : 'warning'} className="assessment" aria-live="assertive">
       {assessment.emergency ? <AlertTriangle size={32} aria-hidden="true" /> : <Check size={32} aria-hidden="true" />}
       <div>
         <h2>{assessment.title}</h2>
         <ul>{assessment.recommendations.map((recommendation) => <li key={recommendation}>{recommendation}</li>)}</ul>
+        {assessment.recommendations.includes(GEPAN_DOCTOR_TEXT) && (
+          <section className="gepan-schedule" aria-labelledby="gepan-schedule-title">
+            <h3 id="gepan-schedule-title">Если врач назначил Гепан инстилл</h3>
+            <p>Схема приведена для информации. Назначение, введение и продолжительность лечения определяет врач.</p>
+            <ol>
+              {GEPAN_SCHEDULE_ITEMS.map((item) => <li key={item.id}><strong>{item.title}</strong><span>{item.text}</span></li>)}
+            </ol>
+          </section>
+        )}
         {assessment.emergency && <a className="button button--danger emergency-call" href="tel:112">Позвонить 112</a>}
       </div>
     </Card>

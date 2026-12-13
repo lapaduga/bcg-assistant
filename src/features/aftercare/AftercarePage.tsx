@@ -5,7 +5,7 @@ import { Card } from '../../shared/ui/Card';
 export function AftercarePage() {
   return (
     <div className="page-stack narrow-page">
-      <div className="page-heading"><div><p className="eyebrow">Памятка пациента</p><h1>После БЦЖ</h1></div><FileHeart size={32} aria-hidden="true" /></div>
+      <div className="page-heading"><div><p className="eyebrow">Памятка пациента</p><h1>После инстилляции</h1></div><FileHeart size={32} aria-hidden="true" /></div>
       <Card tone="warning" className="aftercare-warning"><AlertTriangle aria-hidden="true" /><p>В первые часы после процедуры моча считается потенциально биологически опасной. Соблюдайте правила гигиены.</p></Card>
       <div className="aftercare-list">
         {AFTERCARE_ITEMS.map((item, index) => (

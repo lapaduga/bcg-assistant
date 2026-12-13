@@ -46,7 +46,7 @@ export function validateAppData(value: unknown): AppData {
 function validateSettings(value: unknown): AppSettings {
   const item = asRecord(value, 'settings');
   if (item.id !== 'app') fail('settings.id');
-  if (item.riskGroup !== 'intermediate' && item.riskGroup !== 'high') fail('riskGroup');
+  if (item.riskGroup !== undefined && item.riskGroup !== 'intermediate' && item.riskGroup !== 'high') fail('riskGroup');
   if (item.durationYears !== 1 && item.durationYears !== 3) fail('durationYears');
   if (item.regimen !== 'swog' && item.regimen !== 'monthly') fail('regimen');
   date(item.lastTurDate, 'lastTurDate');

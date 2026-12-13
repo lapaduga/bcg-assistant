@@ -1,4 +1,4 @@
-export const MEDICAL_RULES_VERSION = '1.0.0';
+export const MEDICAL_RULES_VERSION = '1.2.0';
 
 export const MEDICAL_DISCLAIMER =
   'Приложение помогает следовать назначениям врача, но не ставит диагнозы и не заменяет медицинскую консультацию.';
@@ -8,6 +8,24 @@ export const PRIVACY_NOTE =
 
 export const GEPAN_DOCTOR_TEXT =
   'Обратитесь к врачу для обследования и коррекции симптомов. Возможно, одним из методов лечения будет инстилляция Гепан инстилл — это определяет врач';
+
+export const GEPAN_SCHEDULE_ITEMS = [
+  {
+    id: 'exposure',
+    title: 'Время в мочевом пузыре',
+    text: 'Минимальная экспозиция — 30 минут. Желательно удерживать препарат максимально возможное время, следуя указаниям врача.',
+  },
+  {
+    id: 'first-month',
+    title: 'Первые 4 недели',
+    text: 'Гепан инстилл вводится еженедельно.',
+  },
+  {
+    id: 'continuation',
+    title: 'Далее',
+    text: 'Ежемесячно до купирования симптомов по решению врача.',
+  },
+] as const;
 
 export const PREPARATION_ITEMS = [
   {
