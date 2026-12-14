@@ -164,7 +164,7 @@ export default function App() {
   };
 
   if (loading) {
-    return <main className="app-loading"><ShieldPlus size={48} aria-hidden="true" /><h1>Календарь БЦЖ-терапии пациента</h1><p>Открываем ваши данные…</p></main>;
+    return <main className="app-loading"><ShieldPlus size={48} aria-hidden="true" /><h1>БЦЖ-навигатор</h1><p>Открываем ваши данные…</p></main>;
   }
 
   if (loadError) {
@@ -179,7 +179,7 @@ export default function App() {
       <a className="skip-link" href="#main-content">К основному содержимому</a>
       <header className="app-header">
         <div className="app-header__inner">
-          <div className="app-brand"><span className="brand-mark"><ShieldPlus aria-hidden="true" /></span><div><strong>Календарь БЦЖ-терапии пациента</strong><span>Имурон-Вак</span></div></div>
+          <div className="app-brand"><span className="brand-mark"><ShieldPlus aria-hidden="true" /></span><div><strong>БЦЖ-навигатор</strong><span>Имурон-Вак</span></div></div>
           <span className="local-label"><LockKeyhole size={17} aria-hidden="true" />Только на устройстве</span>
         </div>
       </header>

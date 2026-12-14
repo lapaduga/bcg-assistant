@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Календарь БЦЖ-терапии пациента</string>
-    <string name="title_activity_main">Календарь БЦЖ-терапии пациента</string>
+    <string name="app_name">БЦЖ-навигатор</string>
+    <string name="title_activity_main">БЦЖ-навигатор</string>
     <string name="package_name">ru.bcgassistant.app</string>
     <string name="custom_url_scheme">ru.bcgassistant.app</string>
 </resources>

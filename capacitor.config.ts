@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'ru.bcgassistant.app',
-  appName: 'Календарь БЦЖ-терапии пациента',
+  appName: 'БЦЖ-навигатор',
   webDir: 'dist',
   backgroundColor: '#f4f8fb',
   ios: {

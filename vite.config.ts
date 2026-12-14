@@ -19,8 +19,8 @@ export default defineConfig({
         'pwa-maskable-512.png',
       ],
       manifest: {
-        name: 'Календарь БЦЖ-терапии пациента',
-        short_name: 'БЦЖ Календарь',
+        name: 'БЦЖ-навигатор',
+        short_name: 'БЦЖ-навигатор',
         description: 'Личный календарь назначенной врачом БЦЖ-терапии и контрольных обследований',
         lang: 'ru',
         start_url: base,
