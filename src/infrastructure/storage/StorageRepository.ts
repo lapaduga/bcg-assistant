@@ -5,6 +5,7 @@ import type {
   BcgEvent,
   ControlAssessment,
   ControlEvent,
+  QualityOfLifeEntry,
   SymptomEntry,
 } from '../../domain/schedule/types';
 
@@ -26,6 +27,7 @@ export interface StorageRepository {
   saveControlEvent(event: ControlEvent, assessment?: ControlAssessment): Promise<void>;
   saveControlCompletion(settings: AppSettings, events: ControlEvent[], assessment: ControlAssessment): Promise<void>;
   addSymptomEntry(entry: SymptomEntry): Promise<void>;
+  saveQualityOfLifeEntry(entry: QualityOfLifeEntry): Promise<void>;
   exportBackup(): Promise<BackupFile>;
   importBackup(value: unknown): Promise<AppData>;
   clear(): Promise<void>;

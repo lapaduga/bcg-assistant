@@ -5,7 +5,7 @@ import { BACKUP_FORMAT } from './StorageRepository';
 import { generateBcgSchedule, completeBcgEvent } from '../../domain/schedule/bcg';
 import { applyControlCompletion, completeControlEvent, generateControlSchedule } from '../../domain/schedule/controls';
 import { EMPTY_SYMPTOMS } from '../../domain/symptoms/defaults';
-import type { AppSettings, SymptomEntry } from '../../domain/schedule/types';
+import type { AppSettings, QualityOfLifeEntry, SymptomEntry } from '../../domain/schedule/types';
 
 const names = new Set<string>();
 afterEach(async () => {
@@ -40,6 +40,18 @@ const symptomEntry: SymptomEntry = {
   holdBcg: false,
 };
 
+const qualityEntry: QualityOfLifeEntry = {
+  id: '2026-01-03',
+  date: '2026-01-03',
+  createdAt: '2026-01-03T18:00:00.000Z',
+  mobility: 1,
+  selfCare: 2,
+  usualActivities: 2,
+  painDiscomfort: 3,
+  anxietyDepression: 2,
+  healthVas: 75,
+};
+
 describe('Dexie StorageRepository', () => {
   it('сохраняет данные после закрытия и повторного открытия базы', async () => {
     const first = repository();
@@ -49,6 +61,7 @@ describe('Dexie StorageRepository', () => {
     const completed = completeBcgEvent(bcgEvents[0], '2026-01-01');
     await first.saveBcgEvent(completed.event, completed.administration);
     await first.addSymptomEntry(symptomEntry);
+    await first.saveQualityOfLifeEntry(qualityEntry);
     const name = first.database.name;
     first.close();
 
@@ -58,7 +71,17 @@ describe('Dexie StorageRepository', () => {
     expect(restored.bcgEvents.find((event) => event.id === completed.event.id)?.status).toBe('completed');
     expect(restored.administrations).toEqual([completed.administration]);
     expect(restored.symptomEntries).toEqual([symptomEntry]);
+    expect(restored.qualityOfLifeEntries).toEqual([qualityEntry]);
     reopened.close();
+  });
+
+  it('перезаписывает ответ за тот же день, не создавая дубль', async () => {
+    const repo = repository();
+    await repo.saveQualityOfLifeEntry(qualityEntry);
+    await repo.saveQualityOfLifeEntry({ ...qualityEntry, healthVas: 82, painDiscomfort: 2 });
+    const restored = await repo.load();
+    expect(restored.qualityOfLifeEntries).toEqual([{ ...qualityEntry, healthVas: 82, painDiscomfort: 2 }]);
+    repo.close();
   });
 
   it('экспортирует и импортирует полную резервную копию', async () => {
@@ -66,6 +89,7 @@ describe('Dexie StorageRepository', () => {
     const bcgEvents = generateBcgSchedule(settings);
     await repo.saveSchedule(settings, bcgEvents, generateControlSchedule(settings));
     await repo.addSymptomEntry(symptomEntry);
+    await repo.saveQualityOfLifeEntry(qualityEntry);
     const backup = await repo.exportBackup();
     expect(backup.format).toBe(BACKUP_FORMAT);
     expect(backup.medicalRulesVersion).toBe('1.2.1');
@@ -106,6 +130,7 @@ describe('Dexie StorageRepository', () => {
     const repo = repository();
     await repo.saveSchedule(settings, generateBcgSchedule(settings), generateControlSchedule(settings));
     await repo.addSymptomEntry(symptomEntry);
+    await repo.saveQualityOfLifeEntry(qualityEntry);
     await repo.clear();
     expect(await repo.load()).toEqual({
       settings: null,
@@ -114,6 +139,7 @@ describe('Dexie StorageRepository', () => {
       controlEvents: [],
       controlAssessments: [],
       symptomEntries: [],
+      qualityOfLifeEntries: [],
     });
     repo.close();
   });

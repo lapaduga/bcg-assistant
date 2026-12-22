@@ -15,6 +15,7 @@ interface SchedulePageProps {
   onBcgSave: (event: BcgEvent, administration?: BcgAdministration) => Promise<void>;
   onControlSave: (event: ControlEvent, assessment?: ControlAssessment) => Promise<void>;
   onSymptoms: () => void;
+  onQualityOfLife: () => void;
 }
 
 export function SchedulePage(props: SchedulePageProps) {

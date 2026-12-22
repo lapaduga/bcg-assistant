@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { generateBcgSchedule } from '../../domain/schedule/bcg';
 import { generateControlSchedule } from '../../domain/schedule/controls';
 import { EMPTY_SYMPTOMS } from '../../domain/symptoms/defaults';
-import type { AppData, AppSettings, SymptomEntry } from '../../domain/schedule/types';
+import type { AppData, AppSettings, QualityOfLifeEntry, SymptomEntry } from '../../domain/schedule/types';
 import { validateAppData } from './validation';
 
 const settings: AppSettings = {
@@ -23,6 +23,19 @@ const validData: AppData = {
   controlEvents: generateControlSchedule(settings),
   controlAssessments: [],
   symptomEntries: [],
+  qualityOfLifeEntries: [],
+};
+
+const validQuality: QualityOfLifeEntry = {
+  id: 'qol-1',
+  date: '2026-01-03',
+  createdAt: '2026-01-03T18:00:00.000Z',
+  mobility: 1,
+  selfCare: 2,
+  usualActivities: 3,
+  painDiscomfort: 4,
+  anxietyDepression: 5,
+  healthVas: 60,
 };
 
 const validSymptoms: SymptomEntry = {
@@ -65,5 +78,35 @@ describe('Валидация резервной копии', () => {
     const invalidNocturia = structuredClone(validData);
     invalidNocturia.symptomEntries = [{ ...validSymptoms, nocturiaEpisodes: 51 }];
     expect(() => validateAppData(invalidNocturia)).toThrow('symptoms.nocturiaEpisodes');
+  });
+
+  it('принимает корректные ответы EQ-5D-5L', () => {
+    const data = structuredClone(validData);
+    data.qualityOfLifeEntries = [validQuality];
+    expect(validateAppData(data).qualityOfLifeEntries).toEqual([validQuality]);
+  });
+
+  it('принимает старую резервную копию без опроса о качестве жизни', () => {
+    const legacy = structuredClone(validData) as Partial<AppData>;
+    delete legacy.qualityOfLifeEntries;
+    expect(validateAppData(legacy).qualityOfLifeEntries).toEqual([]);
+  });
+
+  it.each([
+    ['mobility', 0],
+    ['selfCare', 6],
+    ['usualActivities', 2.5],
+    ['painDiscomfort', '3'],
+    ['anxietyDepression', null],
+  ])('отклоняет некорректный уровень %s', (key, value) => {
+    const data = structuredClone(validData);
+    data.qualityOfLifeEntries = [{ ...validQuality, [key]: value } as unknown as QualityOfLifeEntry];
+    expect(() => validateAppData(data)).toThrow(`qualityOfLife.${key}`);
+  });
+
+  it.each([-1, 101, 50.5, Number.NaN])('отклоняет некорректную оценку здоровья %s', (healthVas) => {
+    const data = structuredClone(validData);
+    data.qualityOfLifeEntries = [{ ...validQuality, healthVas }];
+    expect(() => validateAppData(data)).toThrow('qualityOfLife.healthVas');
   });
 });

@@ -1,10 +1,11 @@
-import { CalendarDays, ClipboardCheck, FileHeart, HeartPulse, Settings2 } from 'lucide-react';
+import { Activity, CalendarDays, ClipboardCheck, FileHeart, HeartPulse, Settings2 } from 'lucide-react';
 
-export type AppTab = 'schedule' | 'symptoms' | 'preparation' | 'aftercare' | 'data';
+export type AppTab = 'schedule' | 'symptoms' | 'quality' | 'preparation' | 'aftercare' | 'data';
 
 const ITEMS = [
   { id: 'schedule', label: 'Сроки', icon: CalendarDays },
   { id: 'symptoms', label: 'Симптомы', icon: HeartPulse },
+  { id: 'quality', label: 'Опрос', icon: Activity },
   { id: 'preparation', label: 'Подготовка', icon: ClipboardCheck },
   { id: 'aftercare', label: 'После БЦЖ', icon: FileHeart },
   { id: 'data', label: 'Данные', icon: Settings2 },

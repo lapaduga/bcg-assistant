@@ -59,6 +59,7 @@ export interface ControlAssessment {
 
 export type GeneralCondition = 'normal' | 'worse' | 'severe';
 export type BurningSeverity = 'mild' | 'moderate' | 'severe';
+export type Eq5dLevel = 1 | 2 | 3 | 4 | 5;
 
 export interface SymptomEntry {
   id: string;
@@ -84,6 +85,20 @@ export interface SymptomEntry {
   holdBcg: boolean;
 }
 
+export interface QualityOfLifeEntry {
+  /** Один ответ в день; id совпадает с date. */
+  id: string;
+  date: IsoDate;
+  createdAt: string;
+  mobility: Eq5dLevel;
+  selfCare: Eq5dLevel;
+  usualActivities: Eq5dLevel;
+  painDiscomfort: Eq5dLevel;
+  anxietyDepression: Eq5dLevel;
+  /** Оценка здоровья по шкале 0–100 (EQ VAS). */
+  healthVas: number;
+}
+
 export interface AppData {
   settings: AppSettings | null;
   bcgEvents: BcgEvent[];
@@ -91,6 +106,7 @@ export interface AppData {
   controlEvents: ControlEvent[];
   controlAssessments: ControlAssessment[];
   symptomEntries: SymptomEntry[];
+  qualityOfLifeEntries: QualityOfLifeEntry[];
 }
 
 export const EMPTY_APP_DATA: AppData = {
@@ -100,4 +116,5 @@ export const EMPTY_APP_DATA: AppData = {
   controlEvents: [],
   controlAssessments: [],
   symptomEntries: [],
+  qualityOfLifeEntries: [],
 };

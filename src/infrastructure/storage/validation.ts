@@ -1,4 +1,5 @@
 import { isIsoDate } from '../../domain/schedule/dates';
+import { isEq5dLevel } from '../../domain/quality-of-life/eq5d5l';
 import type {
   AppData,
   AppSettings,
@@ -6,7 +7,9 @@ import type {
   BcgEvent,
   ControlAssessment,
   ControlEvent,
+  Eq5dLevel,
   EventStatus,
+  QualityOfLifeEntry,
   SymptomEntry,
 } from '../../domain/schedule/types';
 import { BACKUP_FORMAT, BACKUP_SCHEMA_VERSION } from './StorageRepository';
@@ -40,6 +43,7 @@ export function validateAppData(value: unknown): AppData {
     controlEvents: asArray(data.controlEvents, 'controlEvents').map(validateControlEvent),
     controlAssessments: asArray(data.controlAssessments, 'controlAssessments').map(validateAssessment),
     symptomEntries: asArray(data.symptomEntries, 'symptomEntries').map(validateSymptoms),
+    qualityOfLifeEntries: asArray(data.qualityOfLifeEntries ?? [], 'qualityOfLifeEntries').map(validateQualityOfLife),
   };
 }
 
@@ -142,6 +146,21 @@ function validateSymptoms(value: unknown): SymptomEntry {
   return item as unknown as SymptomEntry;
 }
 
+function validateQualityOfLife(value: unknown): QualityOfLifeEntry {
+  const item = asRecord(value, 'qualityOfLife');
+  text(item.id, 'qualityOfLife.id');
+  date(item.date, 'qualityOfLife.date');
+  text(item.createdAt, 'qualityOfLife.createdAt');
+  eq5dLevel(item.mobility, 'qualityOfLife.mobility');
+  eq5dLevel(item.selfCare, 'qualityOfLife.selfCare');
+  eq5dLevel(item.usualActivities, 'qualityOfLife.usualActivities');
+  eq5dLevel(item.painDiscomfort, 'qualityOfLife.painDiscomfort');
+  eq5dLevel(item.anxietyDepression, 'qualityOfLife.anxietyDepression');
+  integer(item.healthVas, 'qualityOfLife.healthVas');
+  if (item.healthVas < 0 || item.healthVas > 100) fail('qualityOfLife.healthVas');
+  return item as unknown as QualityOfLifeEntry;
+}
+
 function asRecord(value: unknown, name: string): Record<string, unknown> {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) fail(name);
   return value as Record<string, unknown>;
@@ -174,6 +193,10 @@ function integer(value: unknown, name: string): asserts value is number {
 
 function optionalInteger(value: unknown, name: string): void {
   if (value !== undefined) integer(value, name);
+}
+
+function eq5dLevel(value: unknown, name: string): asserts value is Eq5dLevel {
+  if (!isEq5dLevel(value)) fail(name);
 }
 
 function fail(name: string): never {

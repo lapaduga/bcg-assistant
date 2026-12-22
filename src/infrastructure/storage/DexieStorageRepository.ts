@@ -8,6 +8,7 @@ import type {
   BcgEvent,
   ControlAssessment,
   ControlEvent,
+  QualityOfLifeEntry,
   SymptomEntry,
 } from '../../domain/schedule/types';
 import type { BackupFile, StorageRepository } from './StorageRepository';
@@ -21,6 +22,7 @@ export class BcgDatabase extends Dexie {
   controlEvents!: Table<ControlEvent, string>;
   controlAssessments!: Table<ControlAssessment, string>;
   symptomEntries!: Table<SymptomEntry, string>;
+  qualityOfLifeEntries!: Table<QualityOfLifeEntry, string>;
 
   constructor(name = 'bcg-assistant') {
     super(name);
@@ -32,6 +34,9 @@ export class BcgDatabase extends Dexie {
       controlAssessments: 'id, eventId, actualDate',
       symptomEntries: 'id, createdAt',
     });
+    this.version(2).stores({
+      qualityOfLifeEntries: 'id, date, createdAt',
+    });
   }
 }
 
@@ -39,7 +44,7 @@ export class DexieStorageRepository implements StorageRepository {
   constructor(readonly database: BcgDatabase = new BcgDatabase()) {}
 
   async load(): Promise<AppData> {
-    const [settings, bcgEvents, administrations, controlEvents, controlAssessments, symptomEntries] =
+    const [settings, bcgEvents, administrations, controlEvents, controlAssessments, symptomEntries, qualityOfLifeEntries] =
       await Promise.all([
         this.database.settings.get('app'),
         this.database.bcgEvents.toArray(),
@@ -47,6 +52,7 @@ export class DexieStorageRepository implements StorageRepository {
         this.database.controlEvents.toArray(),
         this.database.controlAssessments.toArray(),
         this.database.symptomEntries.toArray(),
+        this.database.qualityOfLifeEntries.toArray(),
       ]);
     return {
       settings: settings ?? null,
@@ -55,6 +61,7 @@ export class DexieStorageRepository implements StorageRepository {
       controlEvents,
       controlAssessments,
       symptomEntries,
+      qualityOfLifeEntries,
     };
   }
 
@@ -119,6 +126,10 @@ export class DexieStorageRepository implements StorageRepository {
     await this.database.symptomEntries.add(entry);
   }
 
+  async saveQualityOfLifeEntry(entry: QualityOfLifeEntry): Promise<void> {
+    await this.database.qualityOfLifeEntries.put(entry);
+  }
+
   async exportBackup(): Promise<BackupFile> {
     return {
       format: BACKUP_FORMAT,
@@ -140,6 +151,7 @@ export class DexieStorageRepository implements StorageRepository {
       await this.database.controlEvents.bulkPut(data.controlEvents);
       await this.database.controlAssessments.bulkPut(data.controlAssessments);
       await this.database.symptomEntries.bulkPut(data.symptomEntries);
+      await this.database.qualityOfLifeEntries.bulkPut(data.qualityOfLifeEntries);
     });
     return data;
   }

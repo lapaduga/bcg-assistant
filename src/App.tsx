@@ -4,7 +4,7 @@ import { generateBcgSchedule, reconcileBcgSchedule } from './domain/schedule/bcg
 import { applyControlCompletion, generateControlSchedule, reconcileControlSchedule } from './domain/schedule/controls';
 import { todayIso } from './domain/schedule/dates';
 import { EMPTY_APP_DATA } from './domain/schedule/types';
-import type { AppData, AppSettings, BcgAdministration, BcgEvent, ControlAssessment, ControlEvent, SymptomEntry } from './domain/schedule/types';
+import type { AppData, AppSettings, BcgAdministration, BcgEvent, ControlAssessment, ControlEvent, QualityOfLifeEntry, SymptomEntry } from './domain/schedule/types';
 import { DexieStorageRepository } from './infrastructure/storage/DexieStorageRepository';
 import { createNotificationService } from './infrastructure/notifications/NotificationService';
 import { buildReminders } from './infrastructure/notifications/reminders';
@@ -12,6 +12,7 @@ import type { NotificationPermission } from './infrastructure/notifications/type
 import { Onboarding } from './features/onboarding/Onboarding';
 import { SchedulePage } from './features/dashboard/SchedulePage';
 import { SymptomsPage } from './features/symptoms/SymptomsPage';
+import { QualityOfLifePage } from './features/quality-of-life/QualityOfLifePage';
 import { PreparationPage } from './features/preparation/PreparationPage';
 import { AftercarePage } from './features/aftercare/AftercarePage';
 import { SettingsPage } from './features/settings/SettingsPage';
@@ -118,6 +119,12 @@ export default function App() {
     setToast('Запись симптомов сохранена на устройстве');
   };
 
+  const saveQualityOfLife = async (entry: QualityOfLifeEntry) => {
+    await repository.saveQualityOfLifeEntry(entry);
+    await refresh();
+    setToast('Ответы о качестве жизни сохранены на устройстве');
+  };
+
   const enableNotifications = async () => {
     const nextPermission = await notifications.requestPermission();
     setPermission(nextPermission);
@@ -185,8 +192,9 @@ export default function App() {
       </header>
       {!online && <div className="offline-banner" role="status"><CloudOff size={18} aria-hidden="true" />Офлайн. Основные функции и данные доступны на этом устройстве.</div>}
       <main id="main-content" className="app-content">
-        {tab === 'schedule' && <SchedulePage data={data} permission={permission} onEnableNotifications={() => void enableNotifications()} onBcgSave={saveBcgEvent} onControlSave={saveControlEvent} onSymptoms={() => setTab('symptoms')} />}
+        {tab === 'schedule' && <SchedulePage data={data} permission={permission} onEnableNotifications={() => void enableNotifications()} onBcgSave={saveBcgEvent} onControlSave={saveControlEvent} onSymptoms={() => setTab('symptoms')} onQualityOfLife={() => setTab('quality')} />}
         {tab === 'symptoms' && <SymptomsPage entries={data.symptomEntries} onSave={saveSymptoms} />}
+        {tab === 'quality' && <QualityOfLifePage entries={data.qualityOfLifeEntries} onSave={saveQualityOfLife} />}
         {tab === 'preparation' && <PreparationPage events={data.bcgEvents} />}
         {tab === 'aftercare' && <AftercarePage />}
         {tab === 'data' && <SettingsPage key={settings.updatedAt} settings={settings} permission={permission} onSave={saveSchedule} onEnableNotifications={() => void enableNotifications()} onExport={exportData} onImport={importData} onClear={clearData} />}

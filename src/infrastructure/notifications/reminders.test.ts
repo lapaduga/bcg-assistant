@@ -25,6 +25,7 @@ describe('Напоминания', () => {
       controlEvents: generateControlSchedule(settings, '2026-01-01T00:00:00.000Z'),
       controlAssessments: [],
       symptomEntries: [],
+      qualityOfLifeEntries: [],
     }, '2026-01-02');
     expect(reminders.some((reminder) => reminder.date < '2026-01-02')).toBe(false);
     expect(reminders.some((reminder) => reminder.id.startsWith('bcg-induction-1-'))).toBe(false);
@@ -45,6 +46,7 @@ describe('Напоминания', () => {
       controlEvents: [],
       controlAssessments: [],
       symptomEntries: [],
+      qualityOfLifeEntries: [],
     }, '2025-12-31');
 
     expect(reminders.map((reminder) => ({ date: reminder.date, hour: reminder.hour }))).toEqual([
@@ -73,6 +75,7 @@ describe('Напоминания', () => {
       controlEvents: [],
       controlAssessments: [],
       symptomEntries: [],
+      qualityOfLifeEntries: [],
     }, '2025-12-31')[0];
     expect(reminder).toBeDefined();
     expect(`${reminder.title} ${reminder.body}`).not.toMatch(/рак|опухол|температур|кровь|боль/i);

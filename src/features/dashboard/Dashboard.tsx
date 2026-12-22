@@ -1,4 +1,4 @@
-import { Bell, BellOff, CalendarClock, Check, ChevronRight, CircleAlert, HeartPulse, Pencil, Stethoscope } from 'lucide-react';
+import { Activity, Bell, BellOff, CalendarClock, Check, ChevronRight, CircleAlert, HeartPulse, Pencil, Stethoscope } from 'lucide-react';
 import { getNextBcgEvent, isUpcoming, sortEvents } from '../../domain/schedule/bcg';
 import { getNextControlEvent } from '../../domain/schedule/controls';
 import { compareDates, formatDate } from '../../domain/schedule/dates';
@@ -18,11 +18,13 @@ interface DashboardProps {
   onEnableNotifications: () => void;
   onEdit: (action: EventAction) => void;
   onSymptoms: () => void;
+  onQualityOfLife: () => void;
   onOpenCalendar: () => void;
 }
 
-export function Dashboard({ data, today, permission, onEnableNotifications, onEdit, onSymptoms, onOpenCalendar }: DashboardProps) {
+export function Dashboard({ data, today, permission, onEnableNotifications, onEdit, onSymptoms, onQualityOfLife, onOpenCalendar }: DashboardProps) {
   const settings = data.settings;
+  const todayQuality = data.qualityOfLifeEntries.find((entry) => entry.date === today);
   const nextBcg = getNextBcgEvent(data.bcgEvents, today);
   const nextControl = getNextControlEvent(data.controlEvents, today);
   const currentSeries = nextBcg
@@ -80,6 +82,21 @@ export function Dashboard({ data, today, permission, onEnableNotifications, onEd
       )}
 
       <Button className="symptoms-cta" fullWidth icon={<HeartPulse size={25} />} onClick={onSymptoms}>Проверить симптомы<ChevronRight size={22} /></Button>
+
+      {todayQuality ? (
+        <Card tone="green" className="qol-dashboard-card">
+          <div className="next-event__label"><Activity aria-hidden="true" /><span>Ежедневный опрос о качестве жизни</span></div>
+          <h2>Заполнен за сегодня</h2>
+          <p className="muted">Оценка здоровья: {todayQuality.healthVas} из 100</p>
+          <div className="event-actions">
+            <Button variant="secondary" icon={<Activity size={19} />} onClick={onQualityOfLife}>Открыть ответы</Button>
+          </div>
+        </Card>
+      ) : (
+        <Button className="symptoms-cta qol-cta" fullWidth icon={<Activity size={25} />} onClick={onQualityOfLife}>
+          Заполнить опрос о качестве жизни<ChevronRight size={22} />
+        </Button>
+      )}
 
       <div className="dashboard-grid">
         {currentSeries.length > 0 && (

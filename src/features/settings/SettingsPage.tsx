@@ -89,7 +89,7 @@ export function SettingsPage({ settings, permission, onSave, onEnableNotificatio
 
       <Card>
         <div className="card-heading"><div><p className="eyebrow">Резервная копия</p><h2>Экспорт и импорт</h2></div><FileJson aria-hidden="true" /></div>
-        <p>Сохраните JSON-файл, чтобы перенести или восстановить данные. В копию входят настройки, график, фактические события и записи симптомов.</p>
+        <p>Сохраните JSON-файл, чтобы перенести или восстановить данные. В копию входят настройки, график, фактические события, записи симптомов и ежедневный опрос о качестве жизни.</p>
         <div className="backup-actions">
           <Button icon={<Download size={20} />} onClick={() => void onExport()}>Экспортировать JSON</Button>
           <Button variant="secondary" icon={<Upload size={20} />} onClick={() => fileRef.current?.click()}>Импортировать JSON</Button>
@@ -101,7 +101,7 @@ export function SettingsPage({ settings, permission, onSave, onEnableNotificatio
 
       <Card tone="danger" className="danger-zone">
         <h2>Удаление данных</h2>
-        <p>Полностью удалить настройки, график, историю и дневник симптомов с этого устройства. Действие нельзя отменить.</p>
+        <p>Полностью удалить настройки, график, историю, дневник симптомов и ответы опроса о качестве жизни с этого устройства. Действие нельзя отменить.</p>
         <Button variant="danger" icon={<Trash2 size={20} />} onClick={() => {
           if (window.confirm('Удалить все данные без возможности восстановления? Сначала рекомендуем экспортировать резервную копию.')) void onClear();
         }}>Удалить все данные</Button>
