@@ -1737,30 +1737,50 @@ svg {
   margin: 0.35rem 0 0.25rem;
 }
 
-.qol-intro p:last-child {
-  margin-bottom: 0;
+.qol-step-card {
+  scroll-margin-top: 1rem;
 }
 
-.qol-dimension__head {
+.qol-step-card h2 {
+  margin-bottom: 0.35rem;
+}
+
+.qol-step-prompt {
   margin-bottom: 1rem;
 }
 
-.qol-dimension__head h2 {
-  margin-bottom: 0.3rem;
+.qol-step-progress {
+  margin-bottom: 1rem;
 }
 
-.qol-dimension__step {
-  display: inline-block;
-  margin-bottom: 0.35rem;
+.qol-step-progress__row {
+  margin-bottom: 0.45rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
   color: var(--primary);
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   font-weight: 750;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
-.qol-dimension__head p {
-  margin: 0;
+.qol-step-progress__row span:last-child {
+  color: var(--muted);
+}
+
+.qol-step-progress__track {
+  height: 7px;
+  overflow: hidden;
+  background: #dfeaf0;
+  border-radius: 999px;
+}
+
+.qol-step-progress__track span {
+  height: 100%;
+  display: block;
+  background: var(--primary);
+  border-radius: inherit;
+  transition: width 180ms ease;
 }
 
 .qol-options {

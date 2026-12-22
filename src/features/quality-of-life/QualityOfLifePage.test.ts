@@ -6,18 +6,18 @@ import type { QualityOfLifeEntry } from '../../domain/schedule/types';
 import { QualityOfLifePage } from './QualityOfLifePage';
 
 describe('Страница опроса о качестве жизни', () => {
-  it('показывает все 5 разделов и 5 вариантов ответа для нового пациента', () => {
+  it('показывает вопросы по одному на экран с кнопкой «Далее»', () => {
     const html = renderToStaticMarkup(createElement(QualityOfLifePage, { entries: [], onSave: async () => undefined }));
+    expect(html).toContain('Вопрос 1 из 5');
+    expect(html).toContain('Шаг 1 из 6');
     expect(html).toContain('Подвижность');
-    expect(html).toContain('Уход за собой');
-    expect(html).toContain('Повседневная деятельность');
-    expect(html).toContain('Боль / дискомфорт');
-    expect(html).toContain('Тревога / депрессия');
-    expect((html.match(/class="qol-option /g) ?? []).length).toBe(25);
+    expect((html.match(/class="qol-option /g) ?? []).length).toBe(5);
     expect(html).toContain('Я не могу ходить');
-    expect(html).toContain('У меня крайне сильная боль или дискомфорт');
-    expect(html).toContain('100 — наилучшее');
-    expect(html).toContain('0 — наихудшее');
+    expect(html).toContain('Далее');
+    expect(html).not.toContain('Уход за собой');
+    expect(html).not.toContain('Повседневная деятельность');
+    expect(html).not.toContain('Тревога / депрессия');
+    expect(html).not.toContain('100 — наилучшее');
   });
 
   it('показывает итог за сегодня и не дублирует его в истории', () => {
