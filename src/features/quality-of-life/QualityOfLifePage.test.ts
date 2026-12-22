@@ -39,7 +39,43 @@ describe('Страница опроса о качестве жизни', () => {
     expect(html).toContain('из 100');
     expect(html).toContain('Профиль: 12232');
     expect(html).toContain('Изменить ответы за сегодня');
+    expect(html).not.toContain('Рекомендуем связаться с врачом');
     expect(html).not.toContain('history-list__item');
+  });
+
+  it('рекомендует связаться с врачом при плохих результатах', () => {
+    const today = todayIso();
+    const entry: QualityOfLifeEntry = {
+      id: today,
+      date: today,
+      createdAt: new Date().toISOString(),
+      mobility: 2,
+      selfCare: 2,
+      usualActivities: 3,
+      painDiscomfort: 4,
+      anxietyDepression: 2,
+      healthVas: 55,
+    };
+    const html = renderToStaticMarkup(createElement(QualityOfLifePage, { entries: [entry], onSave: async () => undefined }));
+    expect(html).toContain('Рекомендуем связаться с врачом');
+    expect(html).toContain('Это не диагноз');
+  });
+
+  it('рекомендует связаться с врачом при низкой оценке здоровья', () => {
+    const today = todayIso();
+    const entry: QualityOfLifeEntry = {
+      id: today,
+      date: today,
+      createdAt: new Date().toISOString(),
+      mobility: 1,
+      selfCare: 1,
+      usualActivities: 1,
+      painDiscomfort: 1,
+      anxietyDepression: 1,
+      healthVas: 35,
+    };
+    const html = renderToStaticMarkup(createElement(QualityOfLifePage, { entries: [entry], onSave: async () => undefined }));
+    expect(html).toContain('Рекомендуем связаться с врачом');
   });
 
   it('показывает предыдущие дни в истории', () => {

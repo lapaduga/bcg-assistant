@@ -1737,6 +1737,37 @@ svg {
   margin: 0.35rem 0 0.25rem;
 }
 
+.qol-dashboard-warning {
+  margin-bottom: 0.8rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.4rem;
+  font-weight: 700;
+}
+
+.qol-dashboard-warning svg {
+  margin-top: 0.15rem;
+}
+
+.qol-doctor-advice {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+}
+
+.qol-doctor-advice svg {
+  margin-top: 0.15rem;
+}
+
+.qol-doctor-advice h2 {
+  margin-bottom: 0.35rem;
+  font-size: 1.15rem;
+}
+
+.qol-doctor-advice p {
+  margin: 0;
+}
+
 .qol-step-card {
   scroll-margin-top: 1rem;
 }

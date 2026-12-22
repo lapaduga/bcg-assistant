@@ -1,6 +1,7 @@
-import { Activity, Bell, BellOff, CalendarClock, Check, CircleAlert, HeartPulse, Pencil, Stethoscope } from 'lucide-react';
+import { Activity, AlertTriangle, Bell, BellOff, CalendarClock, Check, CircleAlert, HeartPulse, Pencil, Stethoscope } from 'lucide-react';
 import { getNextBcgEvent, isUpcoming, sortEvents } from '../../domain/schedule/bcg';
 import { getNextControlEvent } from '../../domain/schedule/controls';
+import { evaluateQualityOfLife } from '../../domain/quality-of-life/evaluate';
 import { compareDates, formatDate } from '../../domain/schedule/dates';
 import type { AppData, BcgEvent } from '../../domain/schedule/types';
 import type { NotificationPermission } from '../../infrastructure/notifications/types';
@@ -25,6 +26,7 @@ interface DashboardProps {
 export function Dashboard({ data, today, permission, onEnableNotifications, onEdit, onSymptoms, onQualityOfLife, onOpenCalendar }: DashboardProps) {
   const settings = data.settings;
   const todayQuality = data.qualityOfLifeEntries.find((entry) => entry.date === today);
+  const todayQualityNeedsDoctor = todayQuality ? evaluateQualityOfLife(todayQuality).recommendDoctor : false;
   const nextBcg = getNextBcgEvent(data.bcgEvents, today);
   const nextControl = getNextControlEvent(data.controlEvents, today);
   const currentSeries = nextBcg
@@ -84,10 +86,16 @@ export function Dashboard({ data, today, permission, onEnableNotifications, onEd
       <Button className="symptoms-cta" fullWidth icon={<HeartPulse size={25} />} onClick={onSymptoms}>Проверить симптомы</Button>
 
       {todayQuality ? (
-        <Card tone="green" className="qol-dashboard-card">
+        <Card tone={todayQualityNeedsDoctor ? 'warning' : 'green'} className="qol-dashboard-card">
           <div className="next-event__label"><Activity aria-hidden="true" /><span>Ежедневный опрос о качестве жизни</span></div>
           <h2>Заполнен за сегодня</h2>
           <p className="muted">Оценка здоровья: {todayQuality.healthVas} из 100</p>
+          {todayQualityNeedsDoctor && (
+            <p className="qol-dashboard-warning">
+              <AlertTriangle size={18} aria-hidden="true" />
+              По результатам опроса рекомендуем связаться с врачом.
+            </p>
+          )}
           <div className="event-actions">
             <Button variant="secondary" icon={<Activity size={19} />} onClick={onQualityOfLife}>Открыть ответы</Button>
           </div>

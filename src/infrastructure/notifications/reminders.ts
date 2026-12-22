@@ -10,6 +10,9 @@ interface ReminderEvent {
   kind: 'bcg' | 'control';
 }
 
+export const QUALITY_OF_LIFE_REMINDER_HOUR = 10;
+export const QUALITY_OF_LIFE_REMINDER_DAYS = 7;
+
 export function buildReminders(data: AppData, today = todayIso()): Reminder[] {
   const bcg = data.bcgEvents
     .filter(isUpcoming)
@@ -22,9 +25,23 @@ export function buildReminders(data: AppData, today = todayIso()): Reminder[] {
         compareDates(event.plannedDate, today) >= 0,
     )
     .flatMap((event) => remindersForEvent({ id: event.id, date: event.plannedDate, kind: 'control' }));
-  return [...bcg, ...controls]
+  const qualityOfLife = buildQualityOfLifeReminders(data, today);
+  return [...bcg, ...controls, ...qualityOfLife]
     .filter((reminder) => compareDates(reminder.date, today) >= 0)
     .sort((left, right) => compareDates(left.date, right.date) || left.hour - right.hour);
+}
+
+function buildQualityOfLifeReminders(data: AppData, today: IsoDate): Reminder[] {
+  const completedDates = new Set(data.qualityOfLifeEntries.map((entry) => entry.date));
+  return Array.from({ length: QUALITY_OF_LIFE_REMINDER_DAYS }, (_, index) => addCalendarDays(today, index))
+    .filter((date) => !completedDates.has(date))
+    .map((date) => ({
+      id: `qol-${date}`,
+      date,
+      hour: QUALITY_OF_LIFE_REMINDER_HOUR,
+      title: 'Ежедневный опрос о качестве жизни',
+      body: 'Пожалуйста, ответьте на вопросы о вашем самочувствии сегодня.',
+    }));
 }
 
 function remindersForEvent(event: ReminderEvent): Reminder[] {

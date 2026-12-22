@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Activity, ArrowLeft, ArrowRight, Check, LockKeyhole, Save } from 'lucide-react';
+import { Activity, AlertTriangle, ArrowLeft, ArrowRight, Check, LockKeyhole, Save } from 'lucide-react';
 import { formatDate, todayIso } from '../../domain/schedule/dates';
 import type { QualityOfLifeEntry } from '../../domain/schedule/types';
 import {
@@ -11,6 +11,7 @@ import {
   validateQualityDraft,
 } from '../../domain/quality-of-life/eq5d5l';
 import type { QualityOfLifeDraft, QualityOfLifeErrors, QualityOfLifeField } from '../../domain/quality-of-life/eq5d5l';
+import { evaluateQualityOfLife } from '../../domain/quality-of-life/evaluate';
 import { PRIVACY_NOTE } from '../../domain/medical-content/rules';
 import { Button } from '../../shared/ui/Button';
 import { Card } from '../../shared/ui/Card';
@@ -34,6 +35,7 @@ export function QualityOfLifePage({ entries, onSave }: QualityOfLifePageProps) {
     [entries, today],
   );
   const todayEntry = useMemo(() => entries.find((entry) => entry.date === today), [entries, today]);
+  const todayAssessment = todayEntry ? evaluateQualityOfLife(todayEntry) : null;
   const [draft, setDraft] = useState<QualityOfLifeDraft>(() =>
     todayEntry ? entryToDraft(todayEntry) : EMPTY_QOL_DRAFT,
   );
@@ -121,6 +123,19 @@ export function QualityOfLifePage({ entries, onSave }: QualityOfLifePageProps) {
         Опросник EQ-5D-5L. Ответьте на вопросы о вашем самочувствии сегодня. Заполнение занимает около минуты.
       </p>
       <div className="privacy-note"><LockKeyhole size={20} aria-hidden="true" /><p>{PRIVACY_NOTE}</p></div>
+
+      {!showForm && todayEntry && todayAssessment?.recommendDoctor && (
+        <Card tone="warning" className="qol-doctor-advice" role="status">
+          <AlertTriangle size={28} aria-hidden="true" />
+          <div>
+            <h2>Рекомендуем связаться с врачом</h2>
+            <p>
+              Ваши ответы показывают заметное ухудшение самочувствия сегодня. Это не диагноз, но повод связаться
+              с лечащим врачом и обсудить ваше состояние.
+            </p>
+          </div>
+        </Card>
+      )}
 
       {!showForm && todayEntry && (
         <Card tone="green" className="qol-done">
