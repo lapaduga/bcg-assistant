@@ -1,4 +1,4 @@
-import { Activity, Bell, BellOff, CalendarClock, Check, ChevronRight, CircleAlert, HeartPulse, Pencil, Stethoscope } from 'lucide-react';
+import { Activity, Bell, BellOff, CalendarClock, Check, CircleAlert, HeartPulse, Pencil, Stethoscope } from 'lucide-react';
 import { getNextBcgEvent, isUpcoming, sortEvents } from '../../domain/schedule/bcg';
 import { getNextControlEvent } from '../../domain/schedule/controls';
 import { compareDates, formatDate } from '../../domain/schedule/dates';
@@ -81,7 +81,7 @@ export function Dashboard({ data, today, permission, onEnableNotifications, onEd
         <Card><EmptyState title="Нет предстоящих введений" text="Проверьте календарь или обновите назначенный врачом график на вкладке «Данные»." action={<Button variant="secondary" onClick={onOpenCalendar}>Открыть календарь</Button>} /></Card>
       )}
 
-      <Button className="symptoms-cta" fullWidth icon={<HeartPulse size={25} />} onClick={onSymptoms}>Проверить симптомы<ChevronRight size={22} /></Button>
+      <Button className="symptoms-cta" fullWidth icon={<HeartPulse size={25} />} onClick={onSymptoms}>Проверить симптомы</Button>
 
       {todayQuality ? (
         <Card tone="green" className="qol-dashboard-card">
@@ -94,7 +94,7 @@ export function Dashboard({ data, today, permission, onEnableNotifications, onEd
         </Card>
       ) : (
         <Button className="symptoms-cta qol-cta" fullWidth icon={<Activity size={25} />} onClick={onQualityOfLife}>
-          Заполнить опрос о качестве жизни<ChevronRight size={22} />
+          Опрос о качестве жизни
         </Button>
       )}
 
