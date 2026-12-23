@@ -16,6 +16,7 @@ interface SchedulePageProps {
   onControlSave: (event: ControlEvent, assessment?: ControlAssessment) => Promise<void>;
   onSymptoms: () => void;
   onQualityOfLife: () => void;
+  onOpenData: () => void;
 }
 
 export function SchedulePage(props: SchedulePageProps) {

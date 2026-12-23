@@ -9,8 +9,10 @@ const SWOG_MONTHS = {
 } as const;
 
 export function generateBcgSchedule(settings: AppSettings, now = new Date().toISOString()): BcgEvent[] {
+  const startDate = settings.inductionStartDate;
+  if (!startDate) return [];
   const inductionDates = Array.from({ length: 6 }, (_, index) =>
-    addCalendarDays(settings.inductionStartDate, index * 7),
+    addCalendarDays(startDate, index * 7),
   );
   const induction: BcgEvent[] = inductionDates.map((plannedDate, index) => ({
     id: `induction-${index + 1}`,
@@ -25,14 +27,14 @@ export function generateBcgSchedule(settings: AppSettings, now = new Date().toIS
   }));
 
   if (settings.regimen === 'swog') {
-    return [...induction, ...generateSwogMaintenance(settings, now)].sort(sortEvents);
+    return [...induction, ...generateSwogMaintenance(settings, startDate, now)].sort(sortEvents);
   }
 
   if (!settings.previousBcgDate) {
     throw new Error('Для ежемесячного режима укажите дату предыдущего введения БЦЖ');
   }
 
-  const endDate = addCalendarYears(settings.inductionStartDate, settings.durationYears);
+  const endDate = addCalendarYears(startDate, settings.durationYears);
   const monthly: BcgEvent[] = [];
   let nextDate = addCalendarMonths(settings.previousBcgDate, 1);
   const inductionDatesSet = new Set(inductionDates);
@@ -57,9 +59,9 @@ export function generateBcgSchedule(settings: AppSettings, now = new Date().toIS
   return [...induction, ...monthly].sort(sortEvents);
 }
 
-function generateSwogMaintenance(settings: AppSettings, now: string): BcgEvent[] {
+function generateSwogMaintenance(settings: AppSettings, startDate: IsoDate, now: string): BcgEvent[] {
   return SWOG_MONTHS[settings.durationYears].flatMap((month) => {
-    const firstDate = addCalendarMonths(settings.inductionStartDate, month);
+    const firstDate = addCalendarMonths(startDate, month);
     return [0, 1, 2].map((index): BcgEvent => ({
       id: `swog-${month}-${index + 1}`,
       kind: 'maintenance',

@@ -7,13 +7,15 @@ export function generateControlSchedule(
   settings: AppSettings,
   now = new Date().toISOString(),
 ): ControlEvent[] {
+  const inductionStartDate = settings.inductionStartDate;
+  if (!inductionStartDate) return [];
   const startDate = settings.lastControlDate ?? settings.lastTurDate;
-  const therapyEnd = addCalendarYears(settings.inductionStartDate, settings.durationYears);
+  const therapyEnd = addCalendarYears(inductionStartDate, settings.durationYears);
   const events: ControlEvent[] = [];
   let nextDate = addCalendarMonths(startDate, 3);
 
   while (compareDates(nextDate, therapyEnd) <= 0) {
-    if (compareDates(nextDate, settings.inductionStartDate) >= 0) {
+    if (compareDates(nextDate, inductionStartDate) >= 0) {
       events.push({
         id: `control-${nextDate}`,
         plannedDate: nextDate,

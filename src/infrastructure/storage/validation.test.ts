@@ -52,6 +52,18 @@ describe('Валидация резервной копии', () => {
     expect(validateAppData(structuredClone(validData))).toEqual(validData);
   });
 
+  it('принимает настройки без даты начала БЦЖ', () => {
+    const data = structuredClone(validData);
+    if (data.settings) delete data.settings.inductionStartDate;
+    expect(validateAppData(data).settings?.inductionStartDate).toBeUndefined();
+  });
+
+  it('отклоняет некорректную дату начала БЦЖ', () => {
+    const data = structuredClone(validData);
+    if (data.settings) data.settings.inductionStartDate = '2026-02-30';
+    expect(() => validateAppData(data)).toThrow('inductionStartDate');
+  });
+
   it.each(['previousBcgDate', 'lastControlDate'] as const)('отклоняет пустую дату %s', (key) => {
     const data = structuredClone(validData);
     data.settings = { ...settings, [key]: '' };

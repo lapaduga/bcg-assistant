@@ -20,6 +20,10 @@ function settings(overrides: Partial<AppSettings> = {}): AppSettings {
 }
 
 describe('Контрольные обследования', () => {
+  it('не строит контрольные обследования, пока не указана дата начала БЦЖ', () => {
+    expect(generateControlSchedule(settings({ inductionStartDate: undefined }), NOW)).toEqual([]);
+  });
+
   it('создаёт контроль каждые 3 месяца после ТУР только в период терапии', () => {
     const events = generateControlSchedule(settings(), NOW);
     expect(events.map((event) => event.plannedDate)).toEqual([

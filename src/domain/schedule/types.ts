@@ -9,7 +9,7 @@ export interface AppSettings {
   id: 'app';
   riskGroup?: RiskGroup;
   lastTurDate: IsoDate;
-  inductionStartDate: IsoDate;
+  inductionStartDate?: IsoDate;
   durationYears: TreatmentDuration;
   regimen: Regimen;
   previousBcgDate?: IsoDate;

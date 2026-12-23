@@ -192,7 +192,7 @@ export default function App() {
       </header>
       {!online && <div className="offline-banner" role="status"><CloudOff size={18} aria-hidden="true" />Офлайн. Основные функции и данные доступны на этом устройстве.</div>}
       <main id="main-content" className="app-content">
-        {tab === 'schedule' && <SchedulePage data={data} permission={permission} onEnableNotifications={() => void enableNotifications()} onBcgSave={saveBcgEvent} onControlSave={saveControlEvent} onSymptoms={() => setTab('symptoms')} onQualityOfLife={() => setTab('quality')} />}
+        {tab === 'schedule' && <SchedulePage data={data} permission={permission} onEnableNotifications={() => void enableNotifications()} onBcgSave={saveBcgEvent} onControlSave={saveControlEvent} onSymptoms={() => setTab('symptoms')} onQualityOfLife={() => setTab('quality')} onOpenData={() => setTab('data')} />}
         {tab === 'symptoms' && <SymptomsPage entries={data.symptomEntries} onSave={saveSymptoms} />}
         {tab === 'quality' && <QualityOfLifePage entries={data.qualityOfLifeEntries} onSave={saveQualityOfLife} />}
         {tab === 'preparation' && <PreparationPage events={data.bcgEvents} />}

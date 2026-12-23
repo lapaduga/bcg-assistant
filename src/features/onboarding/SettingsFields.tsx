@@ -16,7 +16,7 @@ export function TreatmentDateFields({ draft, errors, update }: FieldsProps) {
       <Field
         label="Дата начала индукционного курса БЦЖ (D0)"
         htmlFor="induction-start"
-        hint="Введите фактическую дату, указанную врачом. Она не рассчитывается от даты ТУР мочевого пузыря."
+        hint="Необязательно. Можно указать позже, когда врач назначит дату. Она не рассчитывается от даты ТУР мочевого пузыря."
         error={errors.inductionStartDate}
       >
         <input id="induction-start" type="date" value={draft.inductionStartDate} onChange={(event) => update('inductionStartDate', event.target.value)} />

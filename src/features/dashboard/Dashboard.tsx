@@ -21,9 +21,10 @@ interface DashboardProps {
   onSymptoms: () => void;
   onQualityOfLife: () => void;
   onOpenCalendar: () => void;
+  onOpenData: () => void;
 }
 
-export function Dashboard({ data, today, permission, onEnableNotifications, onEdit, onSymptoms, onQualityOfLife, onOpenCalendar }: DashboardProps) {
+export function Dashboard({ data, today, permission, onEnableNotifications, onEdit, onSymptoms, onQualityOfLife, onOpenCalendar, onOpenData }: DashboardProps) {
   const settings = data.settings;
   const todayQuality = data.qualityOfLifeEntries.find((entry) => entry.date === today);
   const todayQualityNeedsDoctor = todayQuality ? evaluateQualityOfLife(todayQuality).recommendDoctor : false;
@@ -80,7 +81,17 @@ export function Dashboard({ data, today, permission, onEnableNotifications, onEd
           </div>
         </Card>
       ) : (
-        <Card><EmptyState title="Нет предстоящих введений" text="Проверьте календарь или обновите назначенный врачом график на вкладке «Данные»." action={<Button variant="secondary" onClick={onOpenCalendar}>Открыть календарь</Button>} /></Card>
+        <Card>
+          <EmptyState
+            title="Нет предстоящих введений"
+            text={settings?.inductionStartDate
+              ? 'Проверьте календарь или обновите назначенный врачом график на вкладке «Данные».'
+              : 'Дата начала БЦЖ пока не указана. Добавьте её на вкладке «Данные», чтобы рассчитать график.'}
+            action={settings?.inductionStartDate
+              ? <Button variant="secondary" onClick={onOpenCalendar}>Открыть календарь</Button>
+              : <Button variant="secondary" onClick={onOpenData}>Указать дату начала БЦЖ</Button>}
+          />
+        </Card>
       )}
 
       <Button className="symptoms-cta" fullWidth icon={<HeartPulse size={25} />} onClick={onSymptoms}>Проверить симптомы</Button>
@@ -127,7 +138,13 @@ export function Dashboard({ data, today, permission, onEnableNotifications, onEd
                 <Button variant="ghost" icon={<Pencil size={19} />} onClick={() => onEdit({ target: 'control', event: nextControl, mode: 'edit' })}>Изменить дату</Button>
               </div>
             </>
-          ) : <p className="muted">На период терапии контрольных обследований не запланировано.</p>}
+          ) : (
+            <p className="muted">
+              {settings?.inductionStartDate
+                ? 'На период терапии контрольных обследований не запланировано.'
+                : 'Укажите дату начала БЦЖ на вкладке «Данные», чтобы рассчитать контрольные обследования.'}
+            </p>
+          )}
         </Card>
       </div>
 

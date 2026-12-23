@@ -40,6 +40,11 @@ describe('Календарные даты', () => {
 });
 
 describe('Индукция и SWOG', () => {
+  it('не строит график, пока не указана дата начала БЦЖ', () => {
+    expect(generateBcgSchedule(settings({ inductionStartDate: undefined }), NOW)).toEqual([]);
+    expect(generateBcgSchedule(settings({ inductionStartDate: undefined, regimen: 'monthly' }), NOW)).toEqual([]);
+  });
+
   it('создаёт ровно 6 еженедельных дат индукции', () => {
     const events = generateBcgSchedule(settings(), NOW);
     expect(events.filter((event) => event.kind === 'induction').map((event) => event.plannedDate)).toEqual([

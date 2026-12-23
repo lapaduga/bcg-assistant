@@ -54,7 +54,7 @@ function validateSettings(value: unknown): AppSettings {
   if (item.durationYears !== 1 && item.durationYears !== 3) fail('durationYears');
   if (item.regimen !== 'swog' && item.regimen !== 'monthly') fail('regimen');
   date(item.lastTurDate, 'lastTurDate');
-  date(item.inductionStartDate, 'inductionStartDate');
+  optionalDate(item.inductionStartDate, 'inductionStartDate');
   optionalDate(item.previousBcgDate, 'previousBcgDate');
   optionalDate(item.lastControlDate, 'lastControlDate');
   if (item.regimen === 'monthly' && item.previousBcgDate === undefined) fail('previousBcgDate');

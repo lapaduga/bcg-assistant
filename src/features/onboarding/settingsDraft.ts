@@ -24,7 +24,7 @@ export type SettingsErrors = Partial<Record<keyof SettingsDraft, string>>;
 export function settingsToDraft(settings: AppSettings): SettingsDraft {
   return {
     lastTurDate: settings.lastTurDate,
-    inductionStartDate: settings.inductionStartDate,
+    inductionStartDate: settings.inductionStartDate ?? '',
     durationYears: settings.durationYears,
     regimen: settings.regimen,
     previousBcgDate: settings.previousBcgDate ?? '',
@@ -35,7 +35,9 @@ export function settingsToDraft(settings: AppSettings): SettingsDraft {
 export function validateDraft(draft: SettingsDraft): SettingsErrors {
   const errors: SettingsErrors = {};
   if (!isIsoDate(draft.lastTurDate)) errors.lastTurDate = 'Укажите дату последней ТУР мочевого пузыря';
-  if (!isIsoDate(draft.inductionStartDate)) errors.inductionStartDate = 'Укажите фактическую дату начала БЦЖ';
+  if (draft.inductionStartDate && !isIsoDate(draft.inductionStartDate)) {
+    errors.inductionStartDate = 'Проверьте дату начала БЦЖ';
+  }
   if (draft.previousBcgDate && !isIsoDate(draft.previousBcgDate)) {
     errors.previousBcgDate = 'Проверьте дату предыдущего введения';
   }
@@ -53,6 +55,7 @@ export function draftToSettings(draft: SettingsDraft, current?: AppSettings): Ap
     id: 'app',
     ...(current?.riskGroup ? { riskGroup: current.riskGroup } : {}),
     ...draft,
+    inductionStartDate: draft.inductionStartDate || undefined,
     previousBcgDate: draft.previousBcgDate || undefined,
     lastControlDate: draft.lastControlDate || undefined,
     notificationsEnabled: current?.notificationsEnabled ?? false,
