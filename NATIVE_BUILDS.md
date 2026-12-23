@@ -33,6 +33,36 @@ cd android
 
 APK создаётся в `android/app/build/outputs/apk/debug/app-debug.apk`. В Windows CMD можно использовать `gradlew.bat assembleDebug`.
 
+### Release-сборка для раздачи
+
+Release APK подписывается отдельным ключом. Ключ и `android/keystore.properties` не коммитятся в репозиторий — их нужно хранить в надёжном месте, иначе обновления приложения с тем же package name установить не получится.
+
+Создание ключа (один раз):
+
+```bash
+keytool -genkeypair -v -storetype PKCS12 \
+  -keystore ~/.android/bcg-assistant-release.jks \
+  -alias bcg-assistant -keyalg RSA -keysize 2048 -validity 10000
+```
+
+Файл `android/keystore.properties`:
+
+```properties
+storeFile=C:/Users/denis/.android/bcg-assistant-release.jks
+storePassword=...
+keyAlias=bcg-assistant
+keyPassword=...
+```
+
+Сборка:
+
+```bash
+cd android
+./gradlew assembleRelease
+```
+
+Подписанный APK создаётся в `android/app/build/outputs/apk/release/app-release.apk`. В Windows CMD можно использовать `gradlew.bat assembleRelease`.
+
 Для возврата в корень:
 
 ```bash
