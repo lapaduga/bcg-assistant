@@ -49,7 +49,7 @@ export function Onboarding({ onComplete }: { onComplete: (settings: AppSettings)
     <main className="onboarding">
       <div className="onboarding__brand">
         <span className="brand-mark"><ShieldPlus aria-hidden="true" /></span>
-        <div><h1>БЦЖ-навигатор</h1><p>Личный календарь терапии Имурон-Вак</p></div>
+        <div><h1>БЦЖ-навигатор</h1><p>Личный календарь БЦЖ-терапии</p></div>
       </div>
       <Card className="onboarding__card">
         <div className="step-progress" aria-label={`Шаг ${step + 1} из ${STEPS.length}`}>
@@ -81,6 +81,11 @@ export function Onboarding({ onComplete }: { onComplete: (settings: AppSettings)
       <div className="onboarding__notes">
         <p>{MEDICAL_DISCLAIMER}</p>
         <p>{PRIVACY_NOTE}</p>
+        <p className="onboarding__legal">
+          <a href={`${import.meta.env.BASE_URL}privacy.html`} target="_blank" rel="noopener noreferrer">Политика конфиденциальности</a>
+          {' · '}
+          <a href={`${import.meta.env.BASE_URL}terms.html`} target="_blank" rel="noopener noreferrer">Пользовательское соглашение</a>
+        </p>
       </div>
     </main>
   );

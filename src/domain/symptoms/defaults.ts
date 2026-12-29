@@ -1,4 +1,4 @@
-import type { SymptomInput } from './evaluate';
+import type { SymptomInput } from '../schedule/types';
 
 export const EMPTY_SYMPTOMS: SymptomInput = {
   lowerAbdominalPain: false,

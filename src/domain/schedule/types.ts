@@ -81,9 +81,9 @@ export interface SymptomEntry {
   jointPain: boolean;
   canUrinate: boolean;
   breathingDifficulty: boolean;
-  resultLevel: 'none' | 'local' | 'contact' | 'doctor' | 'emergency';
-  holdBcg: boolean;
 }
+
+export type SymptomInput = Omit<SymptomEntry, 'id' | 'createdAt'>;
 
 export interface QualityOfLifeEntry {
   /** Один ответ в день; id совпадает с date. */

@@ -17,6 +17,7 @@ import { PreparationPage } from './features/preparation/PreparationPage';
 import { AftercarePage } from './features/aftercare/AftercarePage';
 import { SettingsPage } from './features/settings/SettingsPage';
 import { BottomNavigation } from './shared/ui/BottomNavigation';
+import { PartnerFooter } from './shared/ui/PartnerFooter';
 import type { AppTab } from './shared/ui/BottomNavigation';
 
 export default function App() {
@@ -92,7 +93,11 @@ export default function App() {
   const saveBcgEvent = async (event: BcgEvent, administration?: BcgAdministration) => {
     await repository.saveBcgEvent(event, administration);
     await refresh();
-    setToast(administration ? 'Выполнение сохранено' : 'Дата обновлена. Остальные события не изменились');
+    setToast(administration
+      ? 'Выполнение сохранено'
+      : event.status === 'missed'
+        ? 'Событие отмечено как пропущенное'
+        : 'Дата обновлена. Остальные события не изменились');
   };
 
   const saveControlEvent = async (event: ControlEvent, assessment?: ControlAssessment) => {
@@ -110,7 +115,9 @@ export default function App() {
     await refresh();
     setToast(assessment
       ? 'Обследование отмечено. Следующие автоматические контроли рассчитаны от фактической даты'
-      : 'Дата обследования обновлена. График БЦЖ не изменился');
+      : event.status === 'missed'
+        ? 'Обследование отмечено как пропущенное'
+        : 'Дата обследования обновлена. График БЦЖ не изменился');
   };
 
   const saveSymptoms = async (entry: SymptomEntry) => {
@@ -132,7 +139,6 @@ export default function App() {
       const settings = { ...data.settings, notificationsEnabled: true, updatedAt: new Date().toISOString() };
       await repository.saveSchedule(settings, data.bcgEvents, data.controlEvents);
       await refresh();
-      await notifications.synchronize(buildReminders({ ...data, settings }));
       setToast('Напоминания включены и обновлены');
     } else if (nextPermission === 'denied') {
       setToast('Уведомления запрещены в настройках. Предстоящие события доступны в приложении.');
@@ -148,10 +154,13 @@ export default function App() {
     const link = document.createElement('a');
     link.href = url;
     link.download = `bcg-backup-${todayIso()}.json`;
+    link.style.display = 'none';
     document.body.appendChild(link);
     link.click();
-    link.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    window.setTimeout(() => {
+      URL.revokeObjectURL(url);
+      link.remove();
+    }, 60000);
     setToast('Резервная копия JSON сформирована');
   };
 
@@ -186,7 +195,7 @@ export default function App() {
       <a className="skip-link" href="#main-content">К основному содержимому</a>
       <header className="app-header">
         <div className="app-header__inner">
-          <div className="app-brand"><span className="brand-mark"><ShieldPlus aria-hidden="true" /></span><div><strong>БЦЖ-навигатор</strong><span>Имурон-Вак</span></div></div>
+          <div className="app-brand"><span className="brand-mark"><ShieldPlus aria-hidden="true" /></span><div><strong>БЦЖ-навигатор</strong><span>Личный календарь БЦЖ-терапии</span></div></div>
           <span className="local-label"><LockKeyhole size={17} aria-hidden="true" />Только на устройстве</span>
         </div>
       </header>
@@ -198,6 +207,7 @@ export default function App() {
         {tab === 'preparation' && <PreparationPage events={data.bcgEvents} />}
         {tab === 'aftercare' && <AftercarePage />}
         {tab === 'data' && <SettingsPage key={settings.updatedAt} settings={settings} permission={permission} onSave={saveSchedule} onEnableNotifications={() => void enableNotifications()} onExport={exportData} onImport={importData} onClear={clearData} />}
+        <PartnerFooter />
       </main>
       <BottomNavigation active={tab} onChange={setTab} />
       {toast && <div className="toast" role="status"><CheckCircle2 size={21} aria-hidden="true" />{toast}</div>}

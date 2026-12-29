@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
-import { CalendarClock, Check, ChevronLeft, ChevronRight, Pencil, XCircle } from 'lucide-react';
+import { CalendarClock, Check, ChevronLeft, ChevronRight, CircleAlert, Pencil, XCircle } from 'lucide-react';
 import { isUpcoming, markBcgMissed } from '../../domain/schedule/bcg';
 import { markControlMissed } from '../../domain/schedule/controls';
 import { addCalendarDays, compareDates, dateParts, formatDate, formatShortDate, monthTitle, todayIso } from '../../domain/schedule/dates';
+import { DATE_DISCLAIMER } from '../../domain/medical-content/rules';
 import type { AppData, BcgAdministration, BcgEvent, ControlAssessment, ControlEvent } from '../../domain/schedule/types';
 import { Button } from '../../shared/ui/Button';
 import { Card } from '../../shared/ui/Card';
@@ -48,6 +49,10 @@ export function Calendar({ data, onEdit, onBcgSave, onControlSave }: CalendarPro
   return (
     <div className="page-stack">
       <div className="page-heading"><div><p className="eyebrow">План и история</p><h1>Календарь</h1></div></div>
+      <div className="info-note">
+        <CircleAlert size={18} aria-hidden="true" />
+        <p>{DATE_DISCLAIMER}</p>
+      </div>
       <Card className="calendar-card">
         <div className="calendar-header">
           <button className="icon-button" onClick={() => moveMonth(-1)} aria-label="Предыдущий месяц"><ChevronLeft aria-hidden="true" /></button>
@@ -125,12 +130,17 @@ type EventButtonProps = {
   onMissed: () => void;
 } & ({ target: 'bcg'; event: BcgEvent } | { target: 'control'; event: ControlEvent });
 
-function EventButtons({ target, event, onEdit, onMissed }: EventButtonProps) {
+function EventButtons(props: EventButtonProps) {
+  const { onEdit, onMissed } = props;
+  const action = (mode: EventAction['mode']): EventAction =>
+    props.target === 'bcg'
+      ? { target: 'bcg', event: props.event, mode }
+      : { target: 'control', event: props.event, mode };
   return (
     <div className="day-event__actions">
-      <Button variant="secondary" className="complete-button" icon={<Check size={18} />} onClick={() => onEdit(target === 'bcg' ? { target, event: event as BcgEvent, mode: 'complete' } : { target, event: event as ControlEvent, mode: 'complete' })}>Выполнено</Button>
-      <Button variant="ghost" icon={<CalendarClock size={18} />} onClick={() => onEdit(target === 'bcg' ? { target, event: event as BcgEvent, mode: 'reschedule' } : { target, event: event as ControlEvent, mode: 'reschedule' })}>Перенести</Button>
-      <Button variant="ghost" icon={<Pencil size={18} />} onClick={() => onEdit(target === 'bcg' ? { target, event: event as BcgEvent, mode: 'edit' } : { target, event: event as ControlEvent, mode: 'edit' })}>Изменить дату</Button>
+      <Button variant="secondary" className="complete-button" icon={<Check size={18} />} onClick={() => onEdit(action('complete'))}>Выполнено</Button>
+      <Button variant="ghost" icon={<CalendarClock size={18} />} onClick={() => onEdit(action('reschedule'))}>Перенести</Button>
+      <Button variant="ghost" icon={<Pencil size={18} />} onClick={() => onEdit(action('edit'))}>Изменить дату</Button>
       <Button variant="ghost" icon={<XCircle size={18} />} onClick={onMissed}>Пропущено</Button>
     </div>
   );

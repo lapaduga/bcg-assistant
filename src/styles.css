@@ -1052,15 +1052,6 @@ svg {
   border-radius: 50%;
 }
 
-.history-indicator--none {
-  background: var(--primary);
-}
-
-.history-indicator--doctor,
-.history-indicator--emergency {
-  background: var(--danger);
-}
-
 /* Preparation and aftercare */
 .preparation-date {
   display: flex;
@@ -1678,38 +1669,6 @@ svg {
   color: var(--text);
 }
 
-.gepan-schedule {
-  margin-top: 1rem;
-  padding: 1rem;
-  color: #173f56;
-  background: #eef7fb;
-  border: 1px solid #b9dcea;
-  border-radius: 12px;
-}
-
-.gepan-schedule h3 {
-  margin-bottom: 0.4rem;
-}
-
-.gepan-schedule p {
-  margin-bottom: 0.8rem;
-  font-size: 0.9rem;
-}
-
-.gepan-schedule ol {
-  margin: 0;
-  padding-left: 1.3rem;
-}
-
-.gepan-schedule li + li {
-  margin-top: 0.75rem;
-}
-
-.gepan-schedule li strong,
-.gepan-schedule li span {
-  display: block;
-}
-
 .complete-button {
   color: var(--primary-dark);
   background: #ffffff;
@@ -1722,7 +1681,7 @@ svg {
   border-color: var(--primary);
 }
 
-/* Quality of life (EQ-5D-5L) */
+/* Quality of life */
 .qol-cta {
   background: #146c5e;
   border-color: #146c5e;
@@ -2066,4 +2025,150 @@ svg {
 
 .history-indicator--qol {
   background: #187a5c;
+}
+
+/* Informational notes for neutral diary and schedule verification */
+.info-note {
+  padding: 0.85rem 1rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  color: #254c77;
+  background: #eaf2fb;
+  border-radius: 12px;
+}
+
+.info-note svg {
+  margin-top: 0.15rem;
+}
+
+.info-note p {
+  margin: 0;
+  font-size: 0.92rem;
+}
+
+.symptom-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.8rem;
+}
+
+.symptom-note > svg {
+  margin-top: 0.15rem;
+}
+
+.symptom-note p:last-of-type {
+  margin-bottom: 0.75rem;
+}
+
+.symptom-inline-note {
+  margin: 0.75rem 0 0;
+  padding: 0.75rem 0.9rem;
+  color: var(--warning);
+  background: var(--warning-bg);
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+.reference-details summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  color: var(--primary-dark);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.reference-details summary:focus-visible {
+  outline: 3px solid #1c64d1;
+  outline-offset: 3px;
+}
+
+.reference-details p {
+  margin: 0.5rem 0;
+  color: var(--muted);
+}
+
+.reference-details ol {
+  margin: 0.6rem 0 0;
+  padding-left: 1.3rem;
+}
+
+.reference-details li + li {
+  margin-top: 0.55rem;
+}
+
+.reference-details li strong,
+.reference-details li span {
+  display: block;
+}
+
+/* Partner footer */
+.app-footer {
+  margin-top: 1.75rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+
+.app-footer__label {
+  display: block;
+  margin-bottom: 0.65rem;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.app-footer__logos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem 1rem;
+}
+
+.app-footer__logo {
+  display: block;
+  height: auto;
+}
+
+.app-footer__logo--mknc {
+  height: 34px;
+  width: auto;
+}
+
+.app-footer__logo-wrap--red {
+  padding: 0.35rem 0.65rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #c82e3e;
+  border-radius: 9px;
+}
+
+.app-footer__logo--mos {
+  height: 16px;
+  width: auto;
+}
+
+.legal-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.legal-links .button {
+  text-decoration: none;
+}
+
+.onboarding__legal {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.onboarding__legal a {
+  color: var(--primary);
+  font-weight: 650;
 }

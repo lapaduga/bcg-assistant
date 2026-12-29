@@ -43,8 +43,6 @@ const validSymptoms: SymptomEntry = {
   id: 'symptom-1',
   createdAt: '2026-01-02T12:00:00.000Z',
   lowerAbdominalPain: true,
-  resultLevel: 'local',
-  holdBcg: false,
 };
 
 describe('Валидация резервной копии', () => {

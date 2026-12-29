@@ -121,7 +121,7 @@ function validateSymptoms(value: unknown): SymptomEntry {
   const booleans = [
     'lowerAbdominalPain', 'urethralPain', 'burning', 'visibleBlood', 'frequentUrination',
     'nocturia', 'suddenUrgency', 'falseUrgency', 'frequentPainfulUrgency', 'weakness',
-    'jointPain', 'canUrinate', 'breathingDifficulty', 'holdBcg',
+    'jointPain', 'canUrinate', 'breathingDifficulty',
   ];
   booleans.forEach((key) => bool(item[key], `symptoms.${key}`));
   if (item.burningSeverity !== undefined && !['mild', 'moderate', 'severe'].includes(String(item.burningSeverity))) {
@@ -129,9 +129,6 @@ function validateSymptoms(value: unknown): SymptomEntry {
   }
   if (item.generalCondition !== 'normal' && item.generalCondition !== 'worse' && item.generalCondition !== 'severe') {
     fail('symptoms.generalCondition');
-  }
-  if (!['none', 'local', 'contact', 'doctor', 'emergency'].includes(String(item.resultLevel))) {
-    fail('symptoms.resultLevel');
   }
   if (
     item.temperature !== undefined &&

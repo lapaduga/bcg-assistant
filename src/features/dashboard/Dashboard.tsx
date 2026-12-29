@@ -2,6 +2,7 @@ import { Activity, AlertTriangle, Bell, BellOff, CalendarClock, Check, CircleAle
 import { getNextBcgEvent, isUpcoming, sortEvents } from '../../domain/schedule/bcg';
 import { getNextControlEvent } from '../../domain/schedule/controls';
 import { evaluateQualityOfLife } from '../../domain/quality-of-life/evaluate';
+import { DATE_DISCLAIMER } from '../../domain/medical-content/rules';
 import { compareDates, formatDate } from '../../domain/schedule/dates';
 import type { AppData, BcgEvent } from '../../domain/schedule/types';
 import type { NotificationPermission } from '../../infrastructure/notifications/types';
@@ -43,6 +44,10 @@ export function Dashboard({ data, today, permission, onEnableNotifications, onEd
       <div className="page-heading">
         <div><p className="eyebrow">Ваш план лечения</p><h1>Ближайшие сроки</h1></div>
         <span className="regimen-label">{settings?.regimen === 'swog' ? 'SWOG' : 'Ежемесячно'} · {settings?.durationYears} {settings?.durationYears === 1 ? 'год' : 'года'}</span>
+      </div>
+      <div className="info-note">
+        <CircleAlert size={18} aria-hidden="true" />
+        <p>{DATE_DISCLAIMER}</p>
       </div>
 
       {(!settings?.notificationsEnabled || permission !== 'granted') && (
@@ -94,7 +99,7 @@ export function Dashboard({ data, today, permission, onEnableNotifications, onEd
         </Card>
       )}
 
-      <Button className="symptoms-cta" fullWidth icon={<HeartPulse size={25} />} onClick={onSymptoms}>Проверить симптомы</Button>
+      <Button className="symptoms-cta" fullWidth icon={<HeartPulse size={25} />} onClick={onSymptoms}>Дневник симптомов</Button>
 
       {todayQuality ? (
         <Card tone={todayQualityNeedsDoctor ? 'warning' : 'green'} className="qol-dashboard-card">
@@ -162,7 +167,7 @@ export function Dashboard({ data, today, permission, onEnableNotifications, onEd
           </div>
         ) : <p className="muted">Предстоящих событий нет.</p>}
       </Card>
-      <p className="medical-footnote"><CircleAlert size={18} aria-hidden="true" />График носит справочный характер. Изменения лечения согласуйте с врачом.</p>
+      <p className="medical-footnote"><CircleAlert size={18} aria-hidden="true" />Приложение носит справочный характер. В экстренной ситуации звоните 112.</p>
     </div>
   );
 }

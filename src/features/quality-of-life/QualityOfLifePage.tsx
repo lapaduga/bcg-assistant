@@ -120,7 +120,7 @@ export function QualityOfLifePage({ entries, onSave }: QualityOfLifePageProps) {
         <Activity size={32} aria-hidden="true" />
       </div>
       <p className="page-lead">
-        Опросник EQ-5D-5L. Ответьте на вопросы о вашем самочувствии сегодня. Заполнение занимает около минуты.
+        Ответьте на вопросы о вашем самочувствии сегодня. Заполнение занимает около минуты.
       </p>
       <div className="privacy-note"><LockKeyhole size={20} aria-hidden="true" /><p>{PRIVACY_NOTE}</p></div>
 
@@ -327,7 +327,7 @@ export function QualityOfLifePage({ entries, onSave }: QualityOfLifePageProps) {
       </Card>
 
       <p className="medical-footnote">
-        Опросник EQ-5D-5L используется для самооценки качества жизни и не заменяет консультацию врача.
+        Опрос используется для самооценки качества жизни и не заменяет консультацию врача.
       </p>
     </div>
   );

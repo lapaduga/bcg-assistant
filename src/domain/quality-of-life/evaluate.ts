@@ -7,20 +7,13 @@ export const LOW_HEALTH_VAS = 40;
 
 export interface QualityOfLifeAssessment {
   recommendDoctor: boolean;
-  severeDimensions: Eq5dDimension[];
-  lowHealthVas: boolean;
 }
 
 export function evaluateQualityOfLife(
   answers: Pick<QualityOfLifeEntry, Eq5dDimension | 'healthVas'>,
 ): QualityOfLifeAssessment {
-  const severeDimensions = EQ5D_DIMENSIONS
-    .filter((dimension) => answers[dimension.id] >= SEVERE_EQ5D_LEVEL)
-    .map((dimension) => dimension.id);
-  const lowHealthVas = answers.healthVas <= LOW_HEALTH_VAS;
+  const hasSevereDimension = EQ5D_DIMENSIONS.some((dimension) => answers[dimension.id] >= SEVERE_EQ5D_LEVEL);
   return {
-    recommendDoctor: severeDimensions.length > 0 || lowHealthVas,
-    severeDimensions,
-    lowHealthVas,
+    recommendDoctor: hasSevereDimension || answers.healthVas <= LOW_HEALTH_VAS,
   };
 }

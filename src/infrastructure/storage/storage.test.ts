@@ -36,8 +36,6 @@ const symptomEntry: SymptomEntry = {
   id: 'symptom-1',
   createdAt: '2026-01-02T12:00:00.000Z',
   lowerAbdominalPain: true,
-  resultLevel: 'local',
-  holdBcg: false,
 };
 
 const qualityEntry: QualityOfLifeEntry = {
@@ -92,7 +90,7 @@ describe('Dexie StorageRepository', () => {
     await repo.saveQualityOfLifeEntry(qualityEntry);
     const backup = await repo.exportBackup();
     expect(backup.format).toBe(BACKUP_FORMAT);
-    expect(backup.medicalRulesVersion).toBe('1.2.1');
+    expect(backup.medicalRulesVersion).toBe('1.4.0');
 
     await repo.clear();
     expect((await repo.load()).settings).toBeNull();

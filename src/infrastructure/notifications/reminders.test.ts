@@ -92,7 +92,21 @@ describe('Напоминания', () => {
     ]);
     expect(reminders.every((reminder) => reminder.hour === 10)).toBe(true);
     expect(reminders.every((reminder) => reminder.id.startsWith('qol-'))).toBe(true);
-    expect(reminders[0].title).toBe('Ежедневный опрос о качестве жизни');
+    expect(reminders[0].title).toBe('Ежедневное напоминание');
+  });
+
+  it('не раскрывает в уведомлениях медицинские подробности', () => {
+    const reminders = buildReminders({
+      settings,
+      bcgEvents: generateBcgSchedule(settings).slice(0, 1),
+      administrations: [],
+      controlEvents: generateControlSchedule(settings).slice(0, 1),
+      controlAssessments: [],
+      symptomEntries: [],
+      qualityOfLifeEntries: [],
+    }, '2025-12-31');
+    const text = reminders.map((reminder) => `${reminder.title} ${reminder.body}`).join(' ');
+    expect(text).not.toMatch(/БЦЖ|цистоскоп|цитологи|опрос|качеств|самочувств|рак|опухол|температур|кровь|боль/i);
   });
 
   it('не создаёт напоминание об опросе на день, который уже заполнен', () => {
@@ -117,25 +131,6 @@ describe('Напоминания', () => {
       expect(Number.isInteger(id)).toBe(true);
       expect(id).toBeGreaterThanOrEqual(1);
       expect(id).toBeLessThanOrEqual(2_147_483_647);
-    }
-  });
-
-  it('не выводит диагноз или симптомы в тексте уведомления', () => {
-    const reminders = buildReminders({
-      settings,
-      bcgEvents: generateBcgSchedule(settings).slice(0, 1),
-      administrations: [],
-      controlEvents: [],
-      controlAssessments: [],
-      symptomEntries: [],
-      qualityOfLifeEntries: [],
-    }, '2025-12-31');
-    const eventReminder = reminders.find((reminder) => reminder.id.startsWith('bcg-'));
-    const qualityReminder = reminders.find((reminder) => reminder.id.startsWith('qol-'));
-    expect(eventReminder).toBeDefined();
-    expect(qualityReminder).toBeDefined();
-    for (const reminder of [eventReminder!, qualityReminder!]) {
-      expect(`${reminder.title} ${reminder.body}`).not.toMatch(/рак|опухол|температур|кровь|боль/i);
     }
   });
 });

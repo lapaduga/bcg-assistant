@@ -17,6 +17,10 @@ export default defineConfig({
         'pwa-192.png',
         'pwa-512.png',
         'pwa-maskable-512.png',
+        'partners/mknc-full.svg',
+        'partners/mos-medicine-full-white.svg',
+        'privacy.html',
+        'terms.html',
       ],
       manifest: {
         name: 'БЦЖ-навигатор',

@@ -83,7 +83,7 @@ export function SettingsPage({ settings, permission, onSave, onEnableNotificatio
         <div className="card-heading"><div><p className="eyebrow">Напоминания</p><h2>Уведомления</h2></div><Bell aria-hidden="true" /></div>
         <p>{settings.notificationsEnabled && permission === 'granted' ? 'Уведомления включены.' : 'Уведомления выключены или не разрешены системой.'} Предстоящие события всегда доступны на главном экране.</p>
         <p className="muted">{notificationAvailabilityText}</p>
-        {permission !== 'granted' && permission !== 'unsupported' && permission !== 'denied' && <Button variant="secondary" icon={<Bell size={20} />} onClick={onEnableNotifications}>Включить напоминания</Button>}
+        {permission === 'prompt' && <Button variant="secondary" icon={<Bell size={20} />} onClick={onEnableNotifications}>Включить напоминания</Button>}
         {settings.notificationsEnabled && permission === 'granted' && <Button variant="secondary" onClick={onEnableNotifications}>Обновить напоминания</Button>}
       </Card>
 
@@ -91,12 +91,14 @@ export function SettingsPage({ settings, permission, onSave, onEnableNotificatio
         <div className="card-heading"><div><p className="eyebrow">Резервная копия</p><h2>Экспорт и импорт</h2></div><FileJson aria-hidden="true" /></div>
         <p>Сохраните JSON-файл, чтобы перенести или восстановить данные. В копию входят настройки, график, фактические события, записи симптомов и ежедневный опрос о качестве жизни.</p>
         <div className="backup-actions">
-          <Button icon={<Download size={20} />} onClick={() => void onExport()}>Экспортировать JSON</Button>
+          <Button icon={<Download size={20} />} onClick={() => {
+            if (window.confirm('Файл резервной копии содержит сведения о вашем здоровье. Храните его в защищённом месте. Удаление данных в приложении не удаляет уже сохранённые копии. Продолжить экспорт?')) void onExport();
+          }}>Экспортировать JSON</Button>
           <Button variant="secondary" icon={<Upload size={20} />} onClick={() => fileRef.current?.click()}>Импортировать JSON</Button>
           <input ref={fileRef} className="visually-hidden" type="file" accept="application/json,.json" aria-label="Файл резервной копии" onChange={(event) => void importFile(event.target.files?.[0])} />
         </div>
         {importError && <p className="field__error" role="alert">{importError}</p>}
-        <div className="storage-warning"><strong>Храните резервную копию отдельно.</strong><p>Очистка данных браузера без резервной копии приведёт к потере записей. Данные не синхронизируются между устройствами.</p></div>
+        <div className="storage-warning"><strong>Храните резервную копию отдельно.</strong><p>Файл копии содержит медицинские данные — не отправляйте его посторонним. Очистка данных браузера без резервной копии приведёт к потере записей. Данные не синхронизируются между устройствами.</p></div>
       </Card>
 
       <Card tone="danger" className="danger-zone">
@@ -107,11 +109,20 @@ export function SettingsPage({ settings, permission, onSave, onEnableNotificatio
         }}>Удалить все данные</Button>
       </Card>
 
+      <Card className="legal-card">
+        <h2>Документы</h2>
+        <p>Правила использования приложения и информация об обработке данных.</p>
+        <div className="legal-links">
+          <a className="button button--secondary" href={`${import.meta.env.BASE_URL}privacy.html`} target="_blank" rel="noopener noreferrer">Политика конфиденциальности</a>
+          <a className="button button--secondary" href={`${import.meta.env.BASE_URL}terms.html`} target="_blank" rel="noopener noreferrer">Пользовательское соглашение</a>
+        </div>
+      </Card>
+
       <Card className="about-card">
         <h2>О медицинских правилах</h2>
         <p>{MEDICAL_DISCLAIMER}</p>
         <p>Версия медицинских правил: <strong>{MEDICAL_RULES_VERSION}</strong></p>
-        <p>Препарат: Имурон-Вак. Все решения о лечении принимает врач.</p>
+        <p>Все решения о лечении принимает врач.</p>
       </Card>
     </div>
   );

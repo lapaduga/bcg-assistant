@@ -26,9 +26,9 @@ export function buildReminders(data: AppData, today = todayIso()): Reminder[] {
     )
     .flatMap((event) => remindersForEvent({ id: event.id, date: event.plannedDate, kind: 'control' }));
   const qualityOfLife = buildQualityOfLifeReminders(data, today);
-  return [...bcg, ...controls, ...qualityOfLife]
-    .filter((reminder) => compareDates(reminder.date, today) >= 0)
-    .sort((left, right) => compareDates(left.date, right.date) || left.hour - right.hour);
+  return [...bcg, ...controls, ...qualityOfLife].sort(
+    (left, right) => compareDates(left.date, right.date) || left.hour - right.hour,
+  );
 }
 
 function buildQualityOfLifeReminders(data: AppData, today: IsoDate): Reminder[] {
@@ -39,29 +39,26 @@ function buildQualityOfLifeReminders(data: AppData, today: IsoDate): Reminder[] 
       id: `qol-${date}`,
       date,
       hour: QUALITY_OF_LIFE_REMINDER_HOUR,
-      title: 'Ежедневный опрос о качестве жизни',
-      body: 'Пожалуйста, ответьте на вопросы о вашем самочувствии сегодня.',
+      title: 'Ежедневное напоминание',
+      body: 'Откройте приложение, чтобы сделать ежедневную отметку.',
     }));
 }
 
 function remindersForEvent(event: ReminderEvent): Reminder[] {
-  const isBcg = event.kind === 'bcg';
-  const subject = isBcg ? 'введение БЦЖ' : 'цистоскопия и цитология мочи';
-  const title = isBcg ? 'Напоминание о процедуре' : 'Напоминание об обследовании';
   return [
     {
       id: `${event.kind}-${event.id}-${event.date}-day-before`,
       date: addCalendarDays(event.date, -1),
       hour: 18,
-      title,
-      body: `Завтра запланировано: ${subject}.`,
+      title: 'Напоминание',
+      body: 'Завтра в вашем плане есть событие. Откройте приложение, чтобы посмотреть подробности.',
     },
     {
       id: `${event.kind}-${event.id}-${event.date}-same-day`,
       date: event.date,
       hour: 9,
-      title,
-      body: `Сегодня запланировано: ${subject}.`,
+      title: 'Напоминание',
+      body: 'Сегодня в вашем плане есть событие. Откройте приложение, чтобы посмотреть подробности.',
     },
   ];
 }

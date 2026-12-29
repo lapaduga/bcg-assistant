@@ -1,10 +1,8 @@
 import { useState } from 'react';
 import { AlertTriangle, Check, HeartPulse, LockKeyhole, RotateCcw, Save } from 'lucide-react';
 import { EMPTY_SYMPTOMS } from '../../domain/symptoms/defaults';
-import { evaluateSymptoms } from '../../domain/symptoms/evaluate';
-import type { SymptomAssessment, SymptomInput } from '../../domain/symptoms/evaluate';
-import { GEPAN_DOCTOR_TEXT, GEPAN_SCHEDULE_ITEMS, PRIVACY_NOTE } from '../../domain/medical-content/rules';
-import type { SymptomEntry } from '../../domain/schedule/types';
+import { GEPAN_DOCTOR_TEXT, GEPAN_SCHEDULE_ITEMS, PRIVACY_NOTE, SYMPTOM_DIARY_NOTE } from '../../domain/medical-content/rules';
+import type { SymptomEntry, SymptomInput } from '../../domain/schedule/types';
 import { Button } from '../../shared/ui/Button';
 import { Card } from '../../shared/ui/Card';
 import { Field, Toggle } from '../../shared/ui/FormControls';
@@ -16,27 +14,23 @@ interface SymptomsPageProps {
 
 export function SymptomsPage({ entries, onSave }: SymptomsPageProps) {
   const [form, setForm] = useState<SymptomInput>({ ...EMPTY_SYMPTOMS });
-  const [assessment, setAssessment] = useState<SymptomAssessment | null>(null);
+  const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
   const set = <Key extends keyof SymptomInput>(key: Key, value: SymptomInput[Key]) => {
     setForm((current) => ({ ...current, [key]: value }));
-    setAssessment(null);
+    setSaved(false);
   };
 
   const submit = async () => {
-    const result = evaluateSymptoms(form);
-    const now = new Date().toISOString();
     const entry: SymptomEntry = {
       ...form,
       id: crypto.randomUUID(),
-      createdAt: now,
-      resultLevel: result.level,
-      holdBcg: result.holdBcg,
+      createdAt: new Date().toISOString(),
     };
     setSaving(true);
     try {
       await onSave(entry);
-      setAssessment(result);
+      setSaved(true);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } finally {
       setSaving(false);
@@ -45,11 +39,28 @@ export function SymptomsPage({ entries, onSave }: SymptomsPageProps) {
 
   return (
     <div className="page-stack">
-      <div className="page-heading"><div><p className="eyebrow">Дневник самочувствия</p><h1>Проверить симптомы</h1></div><HeartPulse size={32} aria-hidden="true" /></div>
-      <p className="page-lead">Ответьте на вопросы в удобное время. Опрос не обязателен для открытия приложения.</p>
+      <div className="page-heading"><div><p className="eyebrow">Дневник самочувствия</p><h1>Дневник симптомов</h1></div><HeartPulse size={32} aria-hidden="true" /></div>
+      <p className="page-lead">Записывайте симптомы в удобное время. Дневник не оценивает состояние и не заменяет врача.</p>
       <div className="privacy-note"><LockKeyhole size={20} aria-hidden="true" /><p>{PRIVACY_NOTE}</p></div>
 
-      {assessment && <AssessmentResult assessment={assessment} />}
+      <Card tone="blue" className="symptom-note">
+        <AlertTriangle size={26} aria-hidden="true" />
+        <div>
+          <p><strong>{SYMPTOM_DIARY_NOTE}</strong></p>
+          <p className="muted">Записи не просматриваются врачом и не передаются в клинику.</p>
+          <a className="button button--danger emergency-call" href="tel:112">Позвонить 112</a>
+        </div>
+      </Card>
+
+      {saved && (
+        <Card tone="green" className="assessment" aria-live="polite">
+          <Check size={28} aria-hidden="true" />
+          <div>
+            <h2>Запись сохранена</h2>
+            <p>Она сохранена только на этом устройстве.</p>
+          </div>
+        </Card>
+      )}
 
       <form onSubmit={(event) => { event.preventDefault(); void submit(); }}>
         <Card>
@@ -73,6 +84,11 @@ export function SymptomsPage({ entries, onSave }: SymptomsPageProps) {
             <Toggle id="frequent-urination" label="Учащённое мочеиспускание" checked={form.frequentUrination} onChange={(value) => set('frequentUrination', value)} />
             <Toggle id="nocturia" label="Ночное мочеиспускание" checked={form.nocturia} onChange={(value) => set('nocturia', value)} />
           </div>
+          {form.visibleBlood && (
+            <p className="symptom-inline-note" role="note">
+              Сообщите врачу о появлении крови в моче до следующей процедуры. Решение о проведении БЦЖ принимает врач.
+            </p>
+          )}
           {form.nocturia && (
             <Field label="Количество эпизодов за ночь" htmlFor="nocturia-episodes">
               <input id="nocturia-episodes" type="number" inputMode="numeric" min="0" max="50" required value={form.nocturiaEpisodes ?? 0} onChange={(event) => set('nocturiaEpisodes', Number(event.target.value))} />
@@ -112,10 +128,21 @@ export function SymptomsPage({ entries, onSave }: SymptomsPageProps) {
         </Card>
 
         <div className="form-actions symptoms-submit">
-          <Button variant="secondary" icon={<RotateCcw size={20} />} onClick={() => { setForm({ ...EMPTY_SYMPTOMS }); setAssessment(null); }}>Очистить</Button>
-          <Button type="submit" disabled={saving} icon={<Save size={20} />}>{saving ? 'Сохраняем…' : 'Проверить и сохранить'}</Button>
+          <Button variant="secondary" icon={<RotateCcw size={20} />} onClick={() => { setForm({ ...EMPTY_SYMPTOMS }); setSaved(false); }}>Очистить</Button>
+          <Button type="submit" disabled={saving} icon={<Save size={20} />}>{saving ? 'Сохраняем…' : 'Сохранить запись'}</Button>
         </div>
       </form>
+
+      <Card>
+        <details className="reference-details">
+          <summary>Справочно: если врач назначил Гепан инстилл</summary>
+          <p>{GEPAN_DOCTOR_TEXT}</p>
+          <p>Схема приведена для информации. Назначение, введение и продолжительность лечения определяет врач.</p>
+          <ol>
+            {GEPAN_SCHEDULE_ITEMS.map((item) => <li key={item.id}><strong>{item.title}</strong><span>{item.text}</span></li>)}
+          </ol>
+        </details>
+      </Card>
 
       <Card>
         <h2>Последние записи</h2>
@@ -123,36 +150,14 @@ export function SymptomsPage({ entries, onSave }: SymptomsPageProps) {
           <div className="history-list">
             {[...entries].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 10).map((entry) => (
               <div key={entry.id} className="history-list__item">
-                <span className={`history-indicator history-indicator--${entry.resultLevel}`} aria-hidden="true" />
-                <div><strong>{new Intl.DateTimeFormat('ru-RU', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(entry.createdAt))}</strong><span>{entry.resultLevel === 'emergency' ? 'Экстренная рекомендация' : entry.resultLevel === 'doctor' ? 'Рекомендовано обратиться к врачу' : entry.resultLevel === 'none' ? 'Экстренных признаков не отмечено' : 'Симптомы записаны'}</span></div>
+                <span className="history-indicator" aria-hidden="true" />
+                <div><strong>{new Intl.DateTimeFormat('ru-RU', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(entry.createdAt))}</strong><span>Запись дневника симптомов</span></div>
               </div>
             ))}
           </div>
         )}
       </Card>
-      <p className="medical-footnote"><AlertTriangle size={18} aria-hidden="true" />Приложение не ставит диагнозы. При сомнениях или усилении симптомов обратитесь к врачу.</p>
+      <p className="medical-footnote"><AlertTriangle size={18} aria-hidden="true" />Приложение носит справочный характер и не ставит диагнозы. При ухудшении состояния обратитесь к врачу; при угрозе жизни звоните 112.</p>
     </div>
-  );
-}
-
-export function AssessmentResult({ assessment }: { assessment: SymptomAssessment }) {
-  return (
-    <Card tone={assessment.emergency ? 'danger' : assessment.level === 'none' ? 'green' : 'warning'} className="assessment" aria-live="assertive">
-      {assessment.emergency ? <AlertTriangle size={32} aria-hidden="true" /> : <Check size={32} aria-hidden="true" />}
-      <div>
-        <h2>{assessment.title}</h2>
-        <ul>{assessment.recommendations.map((recommendation) => <li key={recommendation}>{recommendation}</li>)}</ul>
-        {assessment.recommendations.includes(GEPAN_DOCTOR_TEXT) && (
-          <section className="gepan-schedule" aria-labelledby="gepan-schedule-title">
-            <h3 id="gepan-schedule-title">Если врач назначил Гепан инстилл</h3>
-            <p>Схема приведена для информации. Назначение, введение и продолжительность лечения определяет врач.</p>
-            <ol>
-              {GEPAN_SCHEDULE_ITEMS.map((item) => <li key={item.id}><strong>{item.title}</strong><span>{item.text}</span></li>)}
-            </ol>
-          </section>
-        )}
-        {assessment.emergency && <a className="button button--danger emergency-call" href="tel:112">Позвонить 112</a>}
-      </div>
-    </Card>
   );
 }
